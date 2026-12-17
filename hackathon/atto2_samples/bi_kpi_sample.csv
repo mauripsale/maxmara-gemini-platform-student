@@ -1,0 +1,7 @@
+month,region,channel,units_sold,units_stocked,gross_revenue_eur,returns_eur
+2026-01,EMEA,Boutique,420,500,890400,31200
+2026-01,EMEA,Ecommerce,310,450,589000,76500
+2026-02,EMEA,Boutique,465,520,995100,28400
+2026-02,EMEA,Ecommerce,345,460,662400,82100
+2026-03,EMEA,Boutique,510,540,1122000,29800
+2026-03,EMEA,Ecommerce,390,480,756600,88900

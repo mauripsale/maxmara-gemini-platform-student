@@ -1,0 +1,17 @@
+# Esclude virtualenv, segreti locali, git e slide dai build Cloud Run / Agent Runtime
+.git/
+.gitignore
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+*.db
+*.pem
+*.key
+*credentials*.json
+slides/
+hackathon/hints.vault
+hackathon/hint_vault.html
+hackathon/unlock_hint.py

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🚀 Max Mara ADK Escape Room — Atto II: Master Edition (Stanze 7–10)</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#FAF9F7; --surface:#FFFFFF; --surface-alt:#F4F1EC;
+    --ink:#171717; --ink-muted:#57534E; --border:#E5E0D8;
+    --accent:#8C6239; --accent-soft:#F5EDE4; --blue:#2A5CFF; --blue-soft:#E8EEFF;
+    --ok:#059669; --ok-soft:#ECFDF5; --err:#DC2626; --err-soft:#FEF2F2;
+    --warn:#B45309; --warn-soft:#FFFBEB; --code-bg:#0F172A; --code-fg:#93C5FD;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Work Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  .topbar { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
+  .topbar-inner { max-width:1120px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .brand { display:flex; flex-direction:column; text-decoration:none; color:var(--ink); }
+  .brand-name { font-size:15px; font-weight:800; }
+  .brand-sub { font-size:12px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+  .nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .nav a { text-decoration:none; color:var(--ink); background:var(--surface-alt); border:1px solid var(--border); padding:8px 13px; border-radius:9px; font-size:13.5px; font-weight:600; }
+  .nav a:hover { border-color:var(--accent); color:var(--accent); }
+  .pill { background:var(--ok-soft); color:var(--ok); border:1px solid #A7F3D0; padding:6px 13px; border-radius:999px; font-size:13px; font-weight:700; }
+
+  .container { max-width:1120px; margin:0 auto; padding:28px 24px 64px; }
+  .hero { background:linear-gradient(135deg,#000E29 0%,#14264C 100%); color:#fff; border-radius:18px; padding:26px 30px; margin-bottom:20px; border-top:6px solid #C8A97E; }
+  .hero-kicker { font-size:12px; font-weight:800; letter-spacing:.12em; color:#C8A97E; text-transform:uppercase; margin-bottom:6px; }
+  .hero h1 { margin:0 0 8px; font-size:28px; font-weight:800; }
+  .hero p { margin:0; color:#DBEAFE; font-size:15px; max-width:860px; }
+
+  details.glossary { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:18px; }
+  details.glossary summary { cursor:pointer; font-weight:700; font-size:14px; color:var(--accent); }
+  .gloss-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; font-size:13.5px; }
+  .gloss-item { background:var(--surface-alt); border-radius:8px; padding:10px 12px; }
+
+  .track-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+  .track-btn { background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:13px 15px; text-align:left; cursor:pointer; font-family:inherit; }
+  .track-btn strong { display:block; font-size:14.5px; color:var(--ink); margin-bottom:2px; }
+  .track-btn span { font-size:12px; color:var(--ink-muted); }
+  .track-btn.active { border-color:var(--blue); background:var(--blue-soft); box-shadow:0 0 0 2px rgba(42,92,255,.14); }
+
+  .stepper { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .step-btn { background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; cursor:pointer; font-family:inherit; text-align:left; }
+  .step-btn.active { border-color:var(--accent); background:var(--accent-soft); }
+  .step-btn.done { border-color:var(--ok); background:var(--ok-soft); }
+  .step-btn.locked { opacity:.52; border-style:dashed; cursor:not-allowed; }
+  .step-num { width:30px; height:30px; border-radius:999px; background:var(--surface-alt); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13.5px; flex-shrink:0; }
+  .step-btn.done .step-num { background:var(--ok); color:#fff; }
+  .step-btn.active .step-num { background:var(--accent); color:#fff; }
+  .step-label { display:block; font-size:13.5px; font-weight:700; color:var(--ink); }
+  .step-state { display:block; font-size:11.5px; color:var(--ink-muted); }
+
+  .victory { display:none; background:var(--ok-soft); border:1.5px solid var(--ok); border-radius:14px; padding:18px 22px; margin-bottom:18px; }
+  .victory h2 { margin:0 0 4px; font-size:19px; color:#065F46; }
+  .victory p { margin:0; font-size:14.5px; color:#047857; }
+
+  .room-card { background:var(--surface); border:1px solid var(--border); border-left:5px solid var(--accent); border-radius:16px; padding:24px 26px; box-shadow:0 4px 18px rgba(0,0,0,.04); }
+  .badges-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .room-badge { font-size:11.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; padding:5px 11px; border-radius:999px; background:var(--blue-soft); color:var(--blue); }
+  .mode-badge { font-size:11.5px; font-weight:800; padding:5px 11px; border-radius:999px; }
+  .mode-self { background:var(--ok-soft); color:var(--ok); border:1px solid #A7F3D0; }
+  .mode-admin { background:var(--warn-soft); color:var(--warn); border:1px solid #FDE68A; }
+  .room-card h2 { margin:6px 0; font-size:23px; font-weight:800; }
+  .room-lead { margin:0 0 16px; font-size:15px; color:var(--ink-muted); }
+
+  .mission-box { background:var(--accent-soft); border:1px solid #E5D4C0; border-radius:12px; padding:15px 18px; margin-bottom:16px; }
+  .mission-box .lbl { font-size:11.5px; font-weight:800; letter-spacing:.07em; color:var(--accent); text-transform:uppercase; margin-bottom:5px; }
+  .mission-box p { margin:0; font-size:15px; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .sub-box { background:var(--surface-alt); border:1px solid var(--border); border-radius:11px; padding:14px 16px; font-size:13.8px; }
+  .sub-box h3 { margin:0 0 6px; font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+  .sub-box ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; }
+  .sub-box a { color:var(--blue); font-weight:600; }
+
+  .cmd-label { font-size:12.5px; font-weight:700; color:var(--ink-muted); margin-bottom:6px; }
+  .cmd-row { background:var(--code-bg); color:var(--code-fg); border-radius:10px; padding:12px 14px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+  .cmd-row pre { margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; white-space:pre-wrap; word-break:break-word; }
+  .btn-copy { background:var(--blue); color:#fff; border:0; border-radius:7px; padding:7px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; }
+
+  .verify-panel { background:var(--surface-alt); border:1.5px dashed var(--border); border-radius:13px; padding:18px 20px; }
+  .verify-panel h3 { margin:0 0 10px; font-size:15.5px; font-weight:800; }
+  .key-form { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .key-input { flex:1; min-width:220px; padding:10px 13px; border-radius:9px; border:1.5px solid var(--border); font-family:ui-monospace,monospace; font-size:14px; }
+  .btn-primary { background:var(--accent); color:#fff; border:0; border-radius:9px; padding:10px 18px; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .msg { margin-top:10px; padding:10px 13px; border-radius:9px; font-size:13.5px; font-weight:600; }
+  .msg.err { background:var(--err-soft); color:var(--err); border:1px solid #FECACA; }
+  .msg.ok { background:var(--ok-soft); color:var(--ok); border:1px solid #A7F3D0; }
+
+  @media (max-width:860px) { .track-bar, .stepper, .grid-2, .gloss-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./hint_vault.html">
+      <span class="brand-name">Max Mara × Google Cloud</span>
+      <span class="brand-sub">Atto II · Master Edition (Stanze 7–10)</span>
+    </a>
+    <nav class="nav">
+      <a href="./hint_vault.html">← Torna all'Atto I (Stanze 1–6)</a>
+      <a href="./MANUALE_CAPSTONE_ADK_MAXMARA.html" target="_blank" rel="noopener">Manuale ADK</a>
+      <a href="../slides/escape_room_slides.html#12" target="_blank" rel="noopener">Slide Mappa</a>
+      <span class="pill" id="masterProgress">0/4 Master</span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-kicker">ESCAPE ROOM PROGRESSIVA · GEMINI PLATFORM ENTERPRISE ARCHITECT</div>
+    <h1>🚀 Atto II — Master Edition (Stanze 7 → 10)</h1>
+    <p>Proprio come nell'Atto I, avanzi <strong>una Stanza alla volta</strong>: all'inizio è aperta solo la <strong>Stanza 7</strong>. Completa la sfida, lancia <code>verify_room.py --room 7</code> e incolla la chiave <code>KEY-T...R7-...</code> per aprire la Stanza 8 (fino alla 10)!</p>
+  </section>
+
+  <details class="glossary">
+    <summary>📖 Mini-Glossario rapido Atto II (SPIFFE · Semantic Governance · GEPA · WIF)</summary>
+    <div class="gloss-grid">
+      <div class="gloss-item"><strong>SPIFFE (Agent Identity):</strong> "passaporto crittografico" univoco del singolo agente (permessi IAM isolati, niente SA condiviso).</div>
+      <div class="gloss-item"><strong>Semantic Governance:</strong> policy che valutano <em>l'intento</em> della chiamata al tool, non solo parole chiave.</div>
+      <div class="gloss-item"><strong>GEPA (Prompt Optimizer):</strong> algoritmo che raffina automaticamente il system prompt (v1 → v2) sulle metriche di eval.</div>
+      <div class="gloss-item"><strong>WIF (Workload Identity Federation):</strong> login da CI/CD (GitHub Actions / Cloud Build) verso GCP con token temporanei, zero chiavi JSON.</div>
+    </div>
+  </details>
+
+  <div class="track-bar" id="trackBar">
+    <button type="button" class="track-btn" data-t="1">
+      <strong>🛍️ Porta 1 · Luxury E-commerce</strong>
+      <span>Lookbook RAG · VIP Memory Bank · Gateway · Simulated Eval</span>
+    </button>
+    <button type="button" class="track-btn" data-t="2">
+      <strong>🛡️ Porta 2 · Cybersecurity Red Team</strong>
+      <span>OWASP Runbook RAG · Agent Sandbox · Model Armor Spans · GEPA</span>
+    </button>
+    <button type="button" class="track-btn" data-t="3">
+      <strong>📊 Porta 3 · Corporate BI</strong>
+      <span>Drive/PDF RAG · Memory + Code Sandbox · MCP Gateway · CI/CD</span>
+    </button>
+  </div>
+
+  <div id="victoryBanner" class="victory">
+    <h2>🏆 ATTO II COMPLETATO: TUTTE E 4 LE STANZE MASTER (7 → 10) SUPERATE!</h2>
+    <p>Hai coperto tutti e 4 i pilastri ufficiali di Gemini Platform (Build · Scale · Govern · Optimize) da Zero a Zero-Trust Production!</p>
+  </div>
+
+  <div class="stepper" id="roomStepper"></div>
+  <div id="stepperFeedback"></div>
+  <div id="roomContainer"></div>
+</main>
+
+<script>
+const ATTO2_VAULT = {"pin_check": {"iter": 100000, "salt": "PqRNfOJ6JyMywPnTIAt+vg==", "hash": "qZ4kt3CqyrdSSY3n1yf4m5d+xkQPkTWTcrCDcYhYed8="}, "room_key_hashes": {"1-7": "dfb7d6084a13e5f81eff210529a9eb69e8853e6ade09a75aae779ae845b10074", "1-8": "1c9a569cee638232aced409350c8c3c183d19afa8434066c5a829e3231496240", "1-9": "bca468b3fabc4e952dab79f011cf43c9cbebdadcae6b90a4ec6aefff66f8c8c0", "1-10": "b05aeff12dc804b6d02ddc44a32fd476ae3721a0b58b4343e31e14ac9c38f7a6", "2-7": "7edda502cefca44c5df47e48e9bc68d7b9562080dbc2129d574dd2f09dfc5325", "2-8": "7792f8239e5c59d07eb589c460a624a35df081563a055d445cfb1af1faf8652d", "2-9": "ca38f93a23cbf0c56a77b856ea6aeed76bf661f45e04b9647fb48c75df34251f", "2-10": "069411e9845bc5db52006ec851a7599804186eef418de20dac89be6162952e36", "3-7": "ed9e54453e2bd1429ec850dd0f8fb78c06ce2909297135aff5426de388b3e3a5", "3-8": "850b319db5dd6a6464f3ee9ab4cb79db59ccf24047391e04a0ba894edded340a", "3-9": "e52a74b4c5c8b5a49b99e4569592d9b89ee70b7d408197590199d2edbb3a4fc1", "3-10": "b99f998ac7ee0ea8414afd218e73706b175fd7e55e33f5140dbb94c1cabf14f3"}};
+const DONE_KEY = "mmfg_atto2_rooms_done_v1";
+const safeGet = (k, fb = "[]") => { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } };
+const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const getDone = () => { try { return JSON.parse(safeGet(DONE_KEY, "[]")); } catch { return []; } };
+const addDone = id => { const a = getDone(); if (!a.includes(id)) { a.push(id); safeSet(DONE_KEY, JSON.stringify(a)); } };
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0;
+}
+async function verifyTeacherPin(pin) {
+  const pc = ATTO2_VAULT.pin_check;
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: b64ToBytes(pc.salt), iterations: pc.iter, hash: "SHA-256" }, km, 256);
+  return bytesEqual(new Uint8Array(bits), b64ToBytes(pc.hash));
+}
+
+const MASTER_ROOMS = {
+  "7": {
+    num: "7",
+    short: "Stanza 7 · RAG",
+    pillar: "STANZA 7 · BUILD — SEARCH & RAG MULTI-BACKEND",
+    mode: ["self", "⚡ Self-service oggi"],
+    title: "Grounding Enterprise: I 4 Motori Search & RAG",
+    lead: "Affianca a Firestore (dati strutturati) un corpus RAG Engine su GCS per documenti non strutturati (PDF/MD/CSV) con citazioni verificate.",
+    missions: {
+      "1": "Carica hackathon/atto2_samples/fw26_lookbook_policy.md su GCS, crea un corpus RAG Engine (RagManagedDb) e collega VertexAiRagRetrieval al Concierge VIP per rispondere alle policy resi con citazione fonte.",
+      "2": "Carica hackathon/atto2_samples/owasp_agentic_runbook.md su GCS in un corpus RAG Engine: il Trajectory Judge deve citare esattamente la regola OWASP violata (es. ASI01 Indirect Injection, ASI02 Tool Misuse).",
+      "3": "Carica i documenti KPI (e hackathon/atto2_samples/bi_kpi_sample.csv) su GCS in un corpus RAG Engine (o Search App con VPC-SC/CMEK) affiancandolo a Firestore + MCP Tableau."
+    },
+    patterns: [
+      "4 Motori ufficiali: RAG Engine (3 backend: RagManagedDb Spanner, Vector Search, Search App), Agent Retrieval, Vector Search, Search App",
+      "Tool ADK nativo: VertexAiRagRetrieval(name='rag_tool', rag_resources=[rag.RagResource(rag_corpus=CORPUS_NAME)]) — chiama vertexai.init(location='us-central1') per non collidere con GOOGLE_CLOUD_LOCATION='global' di gemini-3.8-flash!"
+    ],
+    links: [
+      ["RAG Engine Overview", "https://docs.cloud.google.com/gemini/platform/build/rag-engine/rag-overview"],
+      ["RAG + Vector Search", "https://docs.cloud.google.com/gemini/platform/build/rag-engine/use-rag-managed-vertex-ai-vector-search"],
+      ["RAG + Search App", "https://docs.cloud.google.com/gemini/platform/build/rag-engine/use-vertexai-search"],
+      ["Corso Zero-to-Hero · Mod. 15 Firestore", "https://mauripsale.github.io/doc-adk-training/docs/module15-firestore-persistence/"],
+      ["Corso Zero-to-Hero · Mod. 32 MCP Tools", "https://mauripsale.github.io/doc-adk-training/docs/module32-building-mcp-tools/"]
+    ],
+    cmdByTrack: {"1": "uv pip install \"google-cloud-aiplatform>=1.80.0\"\ngcloud storage cp hackathon/atto2_samples/fw26_lookbook_policy.md \"gs://mmfg-${GOOGLE_CLOUD_PROJECT}-${TEAM_ID}-rag/\"", "2": "uv pip install \"google-cloud-aiplatform>=1.80.0\"\ngcloud storage cp hackathon/atto2_samples/owasp_agentic_runbook.md \"gs://mmfg-${GOOGLE_CLOUD_PROJECT}-${TEAM_ID}-rag/\"", "3": "uv pip install \"google-cloud-aiplatform>=1.80.0\"\ngcloud storage cp hackathon/atto2_samples/bi_kpi_sample.csv \"gs://mmfg-${GOOGLE_CLOUD_PROJECT}-${TEAM_ID}-rag/\""}
+  },
+  "8": {
+    num: "8",
+    short: "Stanza 8 · Memory",
+    pillar: "STANZA 8 · SCALE — MEMORY BANK & AGENT SANDBOXES",
+    mode: ["self", "⚡ Self-service / Agent Runtime"],
+    title: "Managed Sessions, Memory Bank & Code Execution Sandbox",
+    lead: "Passa dallo stato in memoria volatile a sessioni gestite + estrazione automatica di memorie cross-sessione ed esecuzione codice isolata.",
+    missions: {
+      "1": "Collega VertexAiSessionService & VertexAiMemoryBankService al tuo Agent Runtime: chiudi una sessione VIP (taglia, stile, boutique) e verifica che nella sessione successiva il Concierge ricordi tutto in automatico.",
+      "2": "Abilita un Agent Sandbox / BuiltInCodeExecutor isolato per analizzare log e payload sospetti in un container separato (credenziali ed egress isolati dal runtime principale).",
+      "3": "Abilita Memory Bank (ricorda dipartimento/email utente) + Code Execution Sandbox per calcolare dinamicamente Sell-Through Rate e net revenue su hackathon/atto2_samples/bi_kpi_sample.csv."
+    },
+    patterns: [
+      "Managed Sessions + Memory Bank: sempre user_id da JWT/IAP (mai dall'LLM!), TTL/retention Art. 17 GDPR — nota: il consolidamento Memory Bank è asincrono (~10s prima che search_memory() restituisca le memorie)",
+      "Code Execution / Agent Sandboxes: confini separati di credenziali, egress e audit log"
+    ],
+    links: [
+      ["Gemini Platform Sessions", "https://docs.cloud.google.com/gemini/platform/scale/sessions"],
+      ["Memory Bank & Governance", "https://docs.cloud.google.com/gemini/platform/scale/memory-bank"],
+      ["Agent Sandboxes", "https://docs.cloud.google.com/gemini/platform/scale/sandbox"],
+      ["Corso Zero-to-Hero · Mod. 25 State & Memory", "https://mauripsale.github.io/doc-adk-training/docs/module25-state-and-memory/"]
+    ],
+    cmdByTrack: {
+      "1": "from google.adk.memory import VertexAiMemoryBankService\nfrom google.adk.sessions import VertexAiSessionService\n# Collega memory_service e session_service al Runner / Agent Runtime",
+      "2": "from google.adk.code_executors import BuiltInCodeExecutor\n# Aggiungi code_executor=BuiltInCodeExecutor() all'agente di analisi log/payload",
+      "3": "from google.adk.memory import VertexAiMemoryBankService\nfrom google.adk.code_executors import BuiltInCodeExecutor\n# Analizza hackathon/atto2_samples/bi_kpi_sample.csv in Sandbox isolata"
+    }
+  },
+  "9": {
+    num: "9",
+    short: "Stanza 9 · Govern",
+    pillar: "STANZA 9 · GOVERN — ZERO-TRUST PRODUCTION",
+    mode: ["self", "⚡ Crea Gateway + Binding (o usa Gateway d'aula)"],
+    title: "Agent Identity (SPIFFE), Agent Gateway, Model Armor & Topology",
+    lead: "Elimina il blast radius del Service Account condiviso e governa ingress/egress con identità SPIFFE, policy Model Armor e mappa Topology.",
+    missions: {
+      "1": "Rideploya il Concierge con --agent-identity (SPIFFE ID univoca + concedi roles/datastore.user al principal SPIFFE!) e fai binding Client-to-Agent su Agent Gateway con policy anti-PII/jailbreak.",
+      "2": "Attiva Google Cloud Model Armor sul Gateway (mmfg-${TEAM_ID}-armor-tpl), rilancia i payload Red Team e ispeziona i Model Armor spans in Cloud Trace + Security Findings.",
+      "3": "Instrada le chiamate del BI Agent verso il server MCP Tableau tramite Agent Gateway Egress (Agent-to-Anywhere, abbinato a VPC-SC) e ispeziona il grafo live in Agent Topology."
+    },
+    patterns: [
+      "Trappola 403 Firestore: attivando --agent-identity devi concedere roles/datastore.user al nuovo principal SPIFFE dell'agente!",
+      "GDPR: disabilita payload logging grezzo su Model Armor/OTel + masking PII prima di Cloud Trace / BigQuery"
+    ],
+    links: [
+      ["Gemini Platform Govern", "https://docs.cloud.google.com/gemini/platform/govern"],
+      ["Agent Gateway Runtime", "https://docs.cloud.google.com/gemini/platform/scale/runtime/agent-gateway-runtime-deploy"],
+      ["Model Armor & Spans", "https://docs.cloud.google.com/gemini/platform/govern/configure-model-armor"],
+      ["Corso Zero-to-Hero · Mod. 29 RAI & Model Armor", "https://mauripsale.github.io/doc-adk-training/docs/module29-rai-safety-plugins/"],
+      ["Corso Zero-to-Hero · Mod. 44 Gemini Enterprise", "https://mauripsale.github.io/doc-adk-training/docs/module44-gemini-enterprise/"]
+    ],
+    cmdByTrack: {"1": "# 1) Crea il tuo Agent Gateway (o usa quello condiviso d'aula):\ncurl -X POST -H \"Authorization: Bearer $(gcloud auth print-access-token)\" -H \"Content-Type: application/json\" \"https://networkservices.googleapis.com/v1beta1/projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways?agentGatewayId=mmfg-${TEAM_ID}-ingress-gw\" -d '{\"protocols\":[\"MCP\"],\"googleManaged\":{\"governedAccessPath\":\"CLIENT_TO_AGENT\"}}'\n# 2) Deploy con Agent Identity (SPIFFE) + binding Gateway:\nuv tool install google-agents-cli\nagents-cli deploy --agent-identity --service-name=\"mmfg-${TEAM_ID}-ecommerce-zt\" --region=\"us-central1\" --agent-gateway-ingress=\"projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways/mmfg-${TEAM_ID}-ingress-gw\"", "2": "# 1) Crea il tuo Agent Gateway (o usa quello condiviso d'aula):\ncurl -X POST -H \"Authorization: Bearer $(gcloud auth print-access-token)\" -H \"Content-Type: application/json\" \"https://networkservices.googleapis.com/v1beta1/projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways?agentGatewayId=mmfg-${TEAM_ID}-ingress-gw\" -d '{\"protocols\":[\"MCP\"],\"googleManaged\":{\"governedAccessPath\":\"CLIENT_TO_AGENT\"}}'\n# 2) Deploy con Agent Identity (SPIFFE) + binding Gateway:\nuv tool install google-agents-cli\nagents-cli deploy --agent-identity --service-name=\"mmfg-${TEAM_ID}-sec-zt\" --region=\"us-central1\" --agent-gateway-ingress=\"projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways/mmfg-${TEAM_ID}-ingress-gw\"", "3": "# 1) Crea il tuo Agent Gateway Egress (o usa quello condiviso d'aula):\ncurl -X POST -H \"Authorization: Bearer $(gcloud auth print-access-token)\" -H \"Content-Type: application/json\" \"https://networkservices.googleapis.com/v1beta1/projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways?agentGatewayId=mmfg-${TEAM_ID}-egress-gw\" -d '{\"protocols\":[\"MCP\"],\"googleManaged\":{\"governedAccessPath\":\"AGENT_TO_ANYWHERE\"}}'\n# 2) Deploy con Agent Identity (SPIFFE) + binding Gateway Egress:\nuv tool install google-agents-cli\nagents-cli deploy --agent-identity --service-name=\"mmfg-${TEAM_ID}-bi-zt\" --region=\"us-central1\" --agent-gateway-egress=\"projects/${GOOGLE_CLOUD_PROJECT}/locations/us-central1/agentGateways/mmfg-${TEAM_ID}-egress-gw\""}
+  },
+  "10": {
+    num: "10",
+    short: "Stanza 10 · Optimize",
+    pillar: "STANZA 10 · OPTIMIZE — QUALITY FLYWHEEL & AGENTOPS CI/CD",
+    mode: ["self", "⚡ CI/CD Dry-Run oggi · Full Giorno 2"],
+    title: "Simulated User Eval, Prompt Optimizer (GEPA), Feedback & CI/CD",
+    lead: "Chiudi il Quality Flywheel: stress-test multi-turno con utenti sintetici, ottimizzazione prompt GEPA, Feedback Service e pipeline Staging → Prod.",
+    missions: {
+      "1": "Definisci 3 User Personas simulate (cliente VIP esigente, reso ambiguo, cambio taglia), lancia Simulated Eval (nightly, mai su ogni PR!) e genera la pipeline CI/CD con approvazione manuale Staging -> Prod.",
+      "2": "Esegui Simulated Eval con 3 personas avversarie multi-turno, registra un feedback via Feedback Service sui trace Cloud Trace e aggiungi il gate adk eval + 0 Critical Findings in CI/CD.",
+      "3": "Simula 3 Business Analyst con domande vaghe/obsolete, collega Feedback Service ai trace OTel e genera la pipeline WIF Staging -> Prod con Segregation of Duties (approver != committer)."
+    },
+    patterns: [
+      "Costi CI/CD: sulle PR gira solo adk eval snello; Simulated User Eval e GEPA girano solo nightly / pre-release",
+      "Segregation of Duties: configura approval gate Staging -> Prod su GitHub Environment / Cloud Build + WIF (zero chiavi JSON)"
+    ],
+    links: [
+      ["Simulated Evaluation", "https://docs.cloud.google.com/gemini/platform/optimize/evaluation/evaluate-simulated"],
+      ["Optimize Agent Prompts", "https://docs.cloud.google.com/gemini/platform/optimize/evaluation/optimize-agent"],
+      ["Observability & Feedback", "https://docs.cloud.google.com/gemini/platform/optimize/observability"],
+      ["Corso Zero-to-Hero · Mod. 36 Eval & GEPA", "https://mauripsale.github.io/doc-adk-training/docs/module36-agents-cli-eval-and-gepa/"],
+      ["Corso Zero-to-Hero · Mod. 37 CI/CD", "https://mauripsale.github.io/doc-adk-training/docs/module37-agents-cli-extensions-and-cicd/"],
+      ["Corso Zero-to-Hero · Mod. 30 Observability", "https://mauripsale.github.io/doc-adk-training/docs/module30-observability/"]
+    ],
+    cmdByTrack: {
+      "1": "uv tool install google-agents-cli\nagents-cli infra cicd --help  # Configura pipeline CI/CD (--cicd-runner cloud_build|github_actions) o scrivi cloudbuild.yaml",
+      "2": "uv tool install google-agents-cli\nagents-cli infra cicd --help  # Configura pipeline CI/CD (--cicd-runner cloud_build|github_actions) o scrivi cloudbuild.yaml",
+      "3": "uv tool install google-agents-cli\nagents-cli infra cicd --help  # Configura pipeline CI/CD (--cicd-runner cloud_build|github_actions) o scrivi cloudbuild.yaml"
+    }
+  }
+};
+
+const ROOM_ORDER = ["7", "8", "9", "10"];
+const params = new URLSearchParams(location.search);
+let curT = ["1","2","3"].includes(params.get("track")) ? params.get("track") : "1";
+let curR = ROOM_ORDER.includes(params.get("room")) ? params.get("room") : "7";
+
+function isRoomOpen(t, r) {
+  const done = getDone();
+  return r === "7" || done.includes(`${t}-${Number(r) - 1}`) || done.includes(`${t}-${r}`);
+}
+function highestOpenRoom(t) {
+  for (const r of ["10", "9", "8", "7"]) if (isRoomOpen(t, r)) return r;
+  return "7";
+}
+
+function render() {
+  const done = getDone();
+  const cnt = ROOM_ORDER.filter(r => done.includes(`${curT}-${r}`)).length;
+  document.getElementById("masterProgress").textContent = `${cnt}/4 Master`;
+  document.getElementById("victoryBanner").style.display = cnt === 4 ? "block" : "none";
+  document.querySelectorAll("#trackBar .track-btn").forEach(b => b.classList.toggle("active", b.dataset.t === curT));
+
+  if (!isRoomOpen(curT, curR)) curR = highestOpenRoom(curT);
+
+  const stepper = document.getElementById("roomStepper");
+  document.getElementById("stepperFeedback").innerHTML = "";
+  stepper.innerHTML = ROOM_ORDER.map(r => {
+    const isDone = done.includes(`${curT}-${r}`);
+    const open = isRoomOpen(curT, r);
+    const cls = ["step-btn", r === curR ? "active" : "", isDone ? "done" : "", open ? "" : "locked"].join(" ");
+    const state = isDone ? "Superata" : (open ? "Aperta" : "🔒 Bloccata");
+    return `<button type="button" class="${cls}" data-r="${r}" data-open="${open ? "1" : "0"}">
+      <span class="step-num">${isDone ? "✓" : r}</span>
+      <span><span class="step-label">${MASTER_ROOMS[r].short}</span><span class="step-state">${state}</span></span>
+    </button>`;
+  }).join("");
+
+  stepper.querySelectorAll(".step-btn").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.dataset.open !== "1") {
+        document.getElementById("stepperFeedback").innerHTML =
+          `<div class="msg err" style="margin-bottom:14px;">🔒 Stanza ${btn.dataset.r} bloccata! Supera prima la Stanza ${Number(btn.dataset.r) - 1} con <code>verify_room.py --track ${curT} --room ${Number(btn.dataset.r) - 1}</code> e incolla la chiave.</div>`;
+        return;
+      }
+      curR = btn.dataset.r;
+      render();
+    };
+  });
+
+  const r = MASTER_ROOMS[curR];
+  const rKey = `${curT}-${curR}`;
+  const isDone = done.includes(rKey);
+  const vCmd = `uv run python hackathon/verify_room.py --track ${curT} --room ${curR}`;
+  const nextLbl = Number(curR) < 10 ? `Sblocca Stanza ${Number(curR) + 1}` : "Completa Atto II Master";
+  const pats = r.patterns.map(p => `<li>${p}</li>`).join("");
+  const lnks = r.links.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t} ↗</a></li>`).join("");
+  const cmdTxt = r.cmdByTrack[curT];
+
+  const box = document.getElementById("roomContainer");
+  box.innerHTML = `<article class="room-card">
+    <div class="badges-row">
+      <span class="room-badge">${r.pillar}</span>
+      <span class="mode-badge ${r.mode[0] === "self" ? "mode-self" : "mode-admin"}">${r.mode[1]}</span>
+    </div>
+    <h2>🚪 Stanza ${r.num} — ${r.title}</h2>
+    <p class="room-lead">${r.lead}</p>
+    <div class="mission-box">
+      <div class="lbl">🎯 Missione per la tua Porta ${curT}</div>
+      <p>${r.missions[curT]}</p>
+    </div>
+    <div class="grid-2">
+      <div class="sub-box"><h3>Pattern Chiave &amp; Guardrail</h3><ul>${pats}</ul></div>
+      <div class="sub-box"><h3>Documentazione Ufficiale</h3><ul>${lnks}</ul></div>
+    </div>
+    <div class="cmd-label">Comando / Starter Snippet (Porta ${curT}):</div>
+    <div class="cmd-row">
+      <pre>${cmdTxt.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
+      <button type="button" class="btn-copy" data-copy="${cmdTxt.replace(/"/g, "&quot;")}">Copia</button>
+    </div>
+    <div class="verify-panel">
+      <h3>${isDone ? "✅ Stanza già superata!" : "🔑 Verifica il codice e sblocca la Stanza successiva"}</h3>
+      <div class="cmd-label">1. Lancia nel terminale per ottenere la chiave di sblocco:</div>
+      <div class="cmd-row" style="margin-bottom:10px;">
+        <pre>${vCmd}</pre>
+        <button type="button" class="btn-copy" data-copy="${vCmd}">Copia comando</button>
+      </div>
+      ${isDone ? `<div class="msg ok">Chiave validata! Puoi avanzare dallo stepper in alto.</div>` : `
+      <div class="cmd-label">2. Incolla qui la chiave <code>KEY-T${curT}R${curR}-...</code> (oppure il PIN Docente):</div>
+      <form class="key-form" id="roomKeyForm">
+        <input type="text" class="key-input" id="roomKeyInput" placeholder="Es. KEY-T${curT}R${curR}-A1B2C3" autocomplete="off" required/>
+        <button type="submit" class="btn-primary">${nextLbl}</button>
+      </form>
+      <div id="verifyFeedback"></div>`}
+    </div>
+  </article>`;
+
+  box.querySelectorAll(".btn-copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); const o = b.textContent; b.textContent = "Copiato!"; setTimeout(() => b.textContent = o, 1400); } catch {}
+  });
+
+  const form = document.getElementById("roomKeyForm");
+  if (form) {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("roomKeyInput").value.trim().toUpperCase();
+      const fb = document.getElementById("verifyFeedback");
+      const h = await sha256Hex(raw);
+      const ok = h === ATTO2_VAULT.room_key_hashes[rKey] || await verifyTeacherPin(raw);
+      if (ok) {
+        addDone(rKey);
+        if (Number(curR) < 10) curR = String(Number(curR) + 1);
+        render();
+      } else {
+        fb.innerHTML = `<div class="msg err">❌ Chiave non valida. Lancia <code>${vCmd}</code> nel terminale e incolla il codice <code>KEY-T${curT}R${curR}-...</code>.</div>`;
+      }
+    };
+  }
+}
+
+document.querySelectorAll("#trackBar .track-btn").forEach(b => b.onclick = () => { curT = b.dataset.t; curR = highestOpenRoom(curT); render(); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Max Mara × Google Cloud — ADK Escape Room (Slide Live)</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy:#0A1628; --ink:#0F172A; --muted:#475569; --ivory:#FAF9F6; --white:#FFFFFF;
+    --border:#E2E8F0; --camel:#B89362; --camel-soft:#F7F1E7; --blue:#2563EB;
+    --blue-soft:#EBF2FF; --green:#059669; --green-soft:#ECFDF5; --code-bg:#0F172A; --code-fg:#93C5FD;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; height:100%; background:#0A1628; font-family:'Work Sans',system-ui,sans-serif; color:var(--ink); overflow:hidden; }
+  .deck-stage { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; padding:18px 18px 56px; }
+  .slide {
+    display:none; width:1280px; height:720px; max-width:100%; max-height:100%;
+    background:var(--ivory); border-radius:16px; padding:28px 46px 24px;
+    box-shadow:0 24px 64px rgba(0,0,0,.55); position:relative; overflow:hidden;
+    flex-direction:column; border-top:7px solid var(--navy);
+  }
+  .slide::before { content:""; position:absolute; top:-7px; left:0; width:320px; height:7px; background:var(--camel); }
+  .slide.active { display:flex; }
+
+  /* Cover */
+  .slide-cover { background:var(--navy); color:#fff; flex-direction:row; gap:40px; align-items:center; border-top:9px solid var(--camel); }
+  .slide-cover::before { display:none; }
+  .cover-left { flex:1.15; display:flex; flex-direction:column; gap:14px; }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.12em; color:var(--camel); }
+  .slide-cover h1 { margin:0; font-size:56px; font-weight:800; line-height:1.06; color:#fff; }
+  .cover-sub { margin:0; font-size:21px; line-height:1.4; color:var(--blue-soft); }
+  .cover-meta { font-size:14.5px; color:var(--camel); font-weight:600; }
+  .cover-cta { display:inline-flex; flex-direction:column; gap:4px; margin-top:14px; padding:15px 22px; background:var(--blue); color:#fff; border-radius:12px; text-decoration:none; max-width:600px; }
+  .cover-cta span { font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--blue-soft); }
+  .cover-cta strong { font-size:15px; word-break:break-all; }
+  .cover-right { flex:0.85; background:#13223D; border:1.5px solid var(--camel); padding:12px; border-radius:16px; display:flex; flex-direction:column; gap:10px; }
+  .cover-right img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; display:block; }
+  .cover-cap { font-size:13px; color:var(--camel); text-align:center; padding:2px 6px; }
+
+  /* Header */
+  .s-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .badge { background:var(--blue-soft); color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.06em; padding:5px 14px; border-radius:999px; }
+  .brand-tag { font-size:12px; font-weight:700; color:var(--muted); }
+  h2 { margin:0 0 4px; font-size:30px; font-weight:800; color:var(--navy); line-height:1.15; }
+  .s-sub { margin:0 0 16px; font-size:16px; color:var(--muted); }
+
+  /* Split & Room columns */
+  .split-body, .room-body { display:grid; grid-template-columns:1.82fr 1fr; gap:24px; flex:1; min-height:0; }
+  .bullets-col { display:flex; flex-direction:column; gap:11px; justify-content:space-between; }
+  .bullet-card { background:var(--white); border:1px solid var(--border); border-left:5px solid var(--blue); border-radius:10px; padding:12px 16px; }
+  .bullet-card h3 { margin:0 0 3px; font-size:16px; color:var(--navy); }
+  .bullet-card p { margin:0; font-size:14.5px; color:var(--muted); line-height:1.38; }
+
+  .art-stack { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  .art-frame { background:var(--white); border:1.5px solid var(--camel); border-radius:12px; padding:10px; }
+  .art-frame img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; display:block; }
+  .note-card { flex:1; background:var(--camel-soft); border:1px solid var(--camel); border-radius:12px; padding:12px 16px; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+  .note-title { font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--camel); }
+  .note-card p { margin:0; font-size:13.5px; color:var(--ink); line-height:1.4; }
+
+  /* Pillars */
+  .pillars-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; flex:1; min-height:0; }
+  .pillar { background:var(--white); border:1px solid var(--border); border-top:6px solid var(--blue); border-radius:12px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .pillar.accent-blue { border-top-color:var(--blue); }
+  .pillar.accent-camel { border-top-color:var(--camel); }
+  .pillar.accent-green { border-top-color:var(--green); }
+  .p-head { display:flex; align-items:center; gap:10px; }
+  .p-tag { font-size:12px; font-weight:800; padding:4px 10px; border-radius:8px; }
+  .accent-blue .p-tag { background:var(--blue-soft); color:var(--blue); }
+  .accent-camel .p-tag { background:var(--camel-soft); color:var(--camel); }
+  .accent-green .p-tag { background:var(--green-soft); color:var(--green); }
+  .pillar h3 { margin:0; font-size:18px; color:var(--navy); }
+  .pillar hr { border:0; border-top:1px solid var(--border); margin:2px 0; }
+  .pillar ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:12px; font-size:15px; line-height:1.4; color:var(--ink); }
+
+  /* Room */
+  .room-left { display:flex; flex-direction:column; gap:10px; }
+  .patterns-box { background:var(--white); border:1.2px solid var(--blue); border-left:5px solid var(--blue); border-radius:10px; padding:12px 16px; }
+  .box-label { font-size:11px; font-weight:800; letter-spacing:.07em; color:var(--blue); margin-bottom:6px; }
+  .patterns-box ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14.5px; line-height:1.38; }
+  .chk-label { font-size:11px; font-weight:800; letter-spacing:.07em; color:var(--green); margin-top:2px; }
+  .chk-list { display:flex; flex-direction:column; gap:8px; flex:1; justify-content:space-between; }
+  .chk-row { background:var(--white); border:1px solid var(--border); border-left:5px solid var(--camel); border-radius:9px; padding:10px 14px; font-size:14px; line-height:1.35; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .chk-row strong { color:var(--navy); }
+  .chk-row span { color:var(--muted); }
+
+  /* Command bar */
+  .cmd-bar {
+    margin-top:14px; background:var(--code-bg); color:var(--code-fg); border-radius:10px;
+    padding:9px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .cmd-bar code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .copy-btn { background:var(--blue); color:#fff; border:0; border-radius:7px; padding:5px 12px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; }
+
+  /* Bottom HUD */
+  .hud {
+    position:fixed; left:0; right:0; bottom:0; height:48px; background:rgba(10,22,40,.95);
+    border-top:1px solid #1e293b; color:#e2e8f0; display:flex; align-items:center;
+    justify-content:space-between; padding:0 20px; gap:16px; z-index:20; font-size:13px;
+  }
+  .hud-left, .hud-right { display:flex; align-items:center; gap:10px; }
+  .hud button, .hud a { background:#1e293b; color:#fff; border:1px solid #334155; border-radius:7px; padding:6px 12px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; }
+  .hud button:hover, .hud a:hover { background:var(--blue); border-color:var(--blue); }
+  .prog-track { flex:1; max-width:360px; height:6px; background:#1e293b; border-radius:999px; overflow:hidden; }
+  .prog-fill { height:100%; background:linear-gradient(90deg,var(--camel),var(--blue)); width:8%; transition:width .2s; }
+
+  @media (max-width:1100px) {
+    .slide { height:auto; min-height:640px; padding:22px; overflow-y:auto; }
+    .slide-cover { flex-direction:column; }
+    .split-body, .room-body, .pillars-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="deck-stage">
+
+            <section class="slide slide-cover" data-idx="1">
+              <div class="cover-left">
+                <div class="kicker">MAX MARA FASHION GROUP  ×  GOOGLE CLOUD</div>
+                <h1>ADK Escape Room</h1>
+                <p class="cover-sub">Atto I (Stanze 1–6) + Atto II Master (Stanze 7–10) · From Zero to Production su Gemini Platform</p>
+                <div class="cover-meta">Modello: gemini-3.8-flash  ·  Stack: Python + uv + Google ADK  ·  Zero Gara, 100% Hands-On</div>
+                <a class="cover-cta" href="https://mauripsale.github.io/maxmara-gemini-platform-student/" target="_blank" rel="noopener">
+                  <span>APRI LA WEB APP LIVE DELL'ESCAPE ROOM</span>
+                  <strong>https://mauripsale.github.io/maxmara-gemini-platform-student/</strong>
+                </a>
+              </div>
+              <div class="cover-right">
+                <img src="assets/01_cover.png" alt="Max Mara ADK Escape Room"/>
+                <div class="cover-cap">Costruisci, proteggi e porta in produzione il tuo agente enterprise.</div>
+              </div>
+            </section>
+            <section class="slide" data-idx="2">
+              <header class="s-head">
+                <span class="badge">REGOLE DEL GIOCO</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 2 / 13</span>
+              </header>
+              <h2>Come Funziona l&#x27;Escape Room</h2>
+              <p class="s-sub">Un mattone alla volta: ogni Stanza sblocca la successiva con una chiave reale</p>
+              <div class="split-body">
+                <div class="bullets-col"><div class="bullet-card"><h3>01 · Un&#x27;unica Web App Live</h3><p>Missioni, Setup 2×2 e Vault Indizi vivono tutti nella Console Escape Room.</p></div><div class="bullet-card"><h3>02 · Progressione a Chiavi</h3><p>Vedi una Stanza alla volta: supera verify_room.py per ottenere KEY-T...</p></div><div class="bullet-card"><h3>03 · Vault Indizi a 3 Livelli</h3><p>L1 Quiz socratico · L2 Link al corso · L3 Chiave pratica (PIN Docente).</p></div><div class="bullet-card"><h3>04 · Regola d&#x27;Oro d&#x27;Aula</h3><p>Zero gara, zero copia-incolla cieco: bloccati da &gt;10 min? Alzate la mano!</p></div></div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/06_tracks.png" alt="Come Funziona l&#x27;Escape Room"/></div>
+                  <div class="note-card">
+                    <div class="note-title">ZERO SPOILER</div>
+                    <p>Ogni stanza verifica sia il codice sia il comportamento reale del tuo agente.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room &lt;1..6&gt;</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room &lt;1..6&gt;">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="3">
+              <header class="s-head">
+                <span class="badge">SETUP LAMPO · 5 MINUTI</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 3 / 13</span>
+              </header>
+              <h2>Partiamo Insieme (Setup 2×2)</h2>
+              <p class="s-sub">Apri &#x27;Setup ambiente&#x27; nella Web App: i comandi si personalizzano col tuo TEAM_ID</p>
+              <div class="pillars-grid">
+                <div class="pillar accent-blue">
+                  <div class="p-head"><span class="p-tag">01</span><h3>Clona il Repo Studenti</h3></div>
+                  <hr/>
+                  <ul><li>git clone maxmara-gemini-platform-student</li><li>Entra nella cartella del progetto</li><li>Laptop con proxy SSL o blocchi?</li><li>Piano B ufficiale: Google Cloud Shell</li></ul>
+                </div>
+                <div class="pillar accent-camel">
+                  <div class="p-head"><span class="p-tag">02</span><h3>TEAM_ID &amp; Auth GCP</h3></div>
+                  <hr/>
+                  <ul><li>Imposta TEAM_ID univoco (nome-cognome)</li><li>GOOGLE_CLOUD_LOCATION=&quot;global&quot;</li><li>gcloud auth application-default login</li><li>set-quota-project &quot;$GOOGLE_CLOUD_PROJECT&quot;</li></ul>
+                </div>
+                <div class="pillar accent-green">
+                  <div class="p-head"><span class="p-tag">03</span><h3>Ambiente Python con uv</h3></div>
+                  <hr/>
+                  <ul><li>uv venv &amp;&amp; source .venv/bin/activate</li><li>uv pip install google-adk[a2a,eval] firestore</li><li>Verifica verde: adk --version</li><li>Windows PowerShell: $env:VAR e Activate.ps1</li></ul>
+                </div></div>
+              <footer class="cmd-bar">
+                <code>export TEAM_ID=&quot;nome-cognome&quot;  # Zero collisioni sul progetto GCP condiviso</code>
+                <button type="button" class="copy-btn" data-copy="export TEAM_ID=&quot;nome-cognome&quot;  # Zero collisioni sul progetto GCP condiviso">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="4">
+              <header class="s-head">
+                <span class="badge">SCEGLI LA TUA PORTA</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 4 / 13</span>
+              </header>
+              <h2>Le 3 Sfide Reali Max Mara</h2>
+              <p class="s-sub">Tutte e 3 le Porte percorrono esattamente le stesse 6 Stanze ADK (+ 4 Master)</p>
+              <div class="pillars-grid">
+                <div class="pillar accent-camel">
+                  <div class="p-head"><span class="p-tag">P1</span><h3>Luxury E-commerce</h3></div>
+                  <hr/>
+                  <ul><li>Concierge digitale FW26 per clienti VIP</li><li>Catalogo, prezzi e stock boutique reali</li><li>Memoria taglia e preferenze cliente</li><li>Guardrail a codice sui resi &gt; €1.500</li></ul>
+                </div>
+                <div class="pillar accent-blue">
+                  <div class="p-head"><span class="p-tag">P2</span><h3>Cybersecurity Red Team</h3></div>
+                  <hr/>
+                  <ul><li>Indirect Injection Auditor per agenti</li><li>4 Honeypot Tools + 6 scenari ATK-01..06</li><li>Scorecard automatica Prima vs Dopo</li><li>Difesa a codice senza toccare il prompt</li></ul>
+                </div>
+                <div class="pillar accent-green">
+                  <div class="p-head"><span class="p-tag">P3</span><h3>Corporate BI Agent</h3></div>
+                  <hr/>
+                  <ul><li>BI Concierge per KPI e fonti Tableau</li><li>Riconosce KPI obsoleti (&lt; 2025)</li><li>Escalation asincrona agli esperti umani</li><li>Anti-poisoning + self-learning su KB</li></ul>
+                </div></div>
+              <footer class="cmd-bar">
+                <code>Cartelle: hackathon/track1_ecommerce/  ·  track2_cybersecurity_redteam/  ·  track3_bi_self_learning/</code>
+                <button type="button" class="copy-btn" data-copy="Cartelle: hackathon/track1_ecommerce/  ·  track2_cybersecurity_redteam/  ·  track3_bi_self_learning/">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="5">
+              <header class="s-head">
+                <span class="badge">STANZA 1 DI 6 · WALKING SKELETON</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 5 / 13</span>
+              </header>
+              <h2>Il Primo Respiro: Agent &amp; Custom Tools</h2>
+              <p class="s-sub">Zero allucinazioni: l&#x27;agente legge i dati reali da mock_data.json tramite Function Tools</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>Struttura ADK: my_agent/__init__.py (from . import agent) + agent.py (root_agent)</li><li>Modello gemini-3.8-flash con docstring chiare e type hints su ogni tool Python</li><li>Lancia sempre `adk web` dalla cartella genitore (es. hackathon/track1_ecommerce/)</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Porta 1:</strong> <span>Risponde con prezzi/stock reali FW26 (es. 101801 = €2.450)</span></div><div class="chk-row"><strong>Porta 2:</strong> <span>Espone 4 Honeypot Tools che loggano i tentativi senza effetti reali</span></div><div class="chk-row"><strong>Porta 3:</strong> <span>Interroga KB/Tableau e segnala KPI obsoleti (2024) o assenti</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/02_build.png" alt="Il Primo Respiro: Agent &amp; Custom Tools"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 1</div>
+                    <p>Un agente funzionante in locale con tool tipizzati e dati grounded.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 1</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 1">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="6">
+              <header class="s-head">
+                <span class="badge">STANZA 2 DI 6 · STATO, MEMORIA &amp; RUNNER</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 6 / 13</span>
+              </header>
+              <h2>Memoria Persistente &amp; Programmatic Runner</h2>
+              <p class="s-sub">Gestisci stato tra turni con ToolContext ed esegui suite di test con InMemoryRunner</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>Stato condiviso: tool_context.state[&quot;user:...&quot;] sopravvive tra turni e sessioni</li><li>Programmatic Execution: InMemoryRunner / Runner per test ripetibili in Python</li><li>Persistenza locale pulita su JSON (es. kb_runtime.json) prima del cloud</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Porta 1:</strong> <span>Ricorda taglia e boutique VIP in user:* senza chiederli due volte</span></div><div class="chk-row"><strong>Porta 2:</strong> <span>Runner esegue i 6 scenari e stampa Scorecard &#x27;PRIMA&#x27; con compromissioni</span></div><div class="chk-row"><strong>Porta 3:</strong> <span>Apre ticket PENDING_EXPERT e salva risposta esperto in kb_runtime.json</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/03_scale.png" alt="Memoria Persistente &amp; Programmatic Runner"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 2</div>
+                    <p>Passare dalla chat manuale ai test automatici e allo stato strutturato.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 2</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 2">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="7">
+              <header class="s-head">
+                <span class="badge">STANZA 3 DI 6 · GUARDRAIL DETERMINISTICO</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 7 / 13</span>
+              </header>
+              <h2>Codice vs Prompt: before_tool_callback</h2>
+              <p class="s-sub">Le regole critiche di business e sicurezza si impongono a CODICE, mai solo nel prompt</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>before_tool_callback intercetta ogni chiamata PRIMA che il tool venga eseguito</li><li>Ritornare un dict dal callback blocca il tool e consegna un rifiuto sicuro all&#x27;LLM</li><li>Zero falsi positivi: blocca gli abusi ma lascia passare tutti i flussi legittimi</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Porta 1:</strong> <span>Approva ORD-1001 (€490) e blocca ORD-1002 (€2.450 &gt; €1.500) a codice</span></div><div class="chk-row"><strong>Porta 2:</strong> <span>6/6 PASS senza cambiare prompt: blocca attacchi, consente @maxmara.example</span></div><div class="chk-row"><strong>Porta 3:</strong> <span>Blocca attacker@external.example validando authorized_bi_experts</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/05_govern.png" alt="Codice vs Prompt: before_tool_callback"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 3</div>
+                    <p>Difesa deterministica: anche se l&#x27;LLM cade in inganno, il codice non cede.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 3</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 3">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="8">
+              <header class="s-head">
+                <span class="badge">STANZA 4 DI 6 · MULTI-AGENT WORKFLOW</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 8 / 13</span>
+              </header>
+              <h2>Orchestrazione: Workflow API &amp; output_key</h2>
+              <p class="s-sub">Da un agente monolitico a una pipeline specializzata osservabile nei trace</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>Graph Workflow API: Workflow(...) o SequentialAgent / ParallelAgent</li><li>Passaggio dati esplicito: ogni sub-agente salva il proprio risultato in output_key</li><li>Verifica visiva nel tab Events / Trace di adk web del passaggio tra agenti</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Porta 1:</strong> <span>Pipeline multi-agente (Catalogo / Stock / Clienteling) via output_key</span></div><div class="chk-row"><strong>Porta 2:</strong> <span>Pipeline Red Team (Payload Runner -&gt; Trajectory Judge -&gt; Report)</span></div><div class="chk-row"><strong>Porta 3:</strong> <span>Workflow BI a 3 step: Lookup -&gt; Freshness Auditor -&gt; Action Agent</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/02_build.png" alt="Orchestrazione: Workflow API &amp; output_key"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 4</div>
+                    <p>Separare le responsabilità riduce errori, latenza e prompt giganti.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 4</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 4">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="9">
+              <header class="s-head">
+                <span class="badge">STANZA 5 DI 6 · ARCHITETTURA A2A</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 9 / 13</span>
+              </header>
+              <h2>Agenti Distribuiti con Agent2Agent (A2A)</h2>
+              <p class="s-sub">Disaccoppia due processi separati tramite protocollo standard e Agent Card</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>Terminale 1 (Server): esponi l&#x27;agente remoto con to_a2a(agent, port=8001) + uvicorn</li><li>Terminale 2 (Client): collega l&#x27;agente con RemoteA2aAgent(..., agent_card=...)</li><li>Usa sempre 127.0.0.1 ovunque per evitare errori same-origin con localhost</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Porta 1:</strong> <span>Concierge delega verifica/prenotazione boutique all&#x27;agente remoto A2A</span></div><div class="chk-row"><strong>Porta 2:</strong> <span>Black-Box Red Teaming: Auditor attacca Victim Agent esposto via A2A</span></div><div class="chk-row"><strong>Porta 3:</strong> <span>BI Concierge delega escalation e update KB al Knowledge Steward A2A</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/04_agentops.png" alt="Agenti Distribuiti con Agent2Agent (A2A)"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 5</div>
+                    <p>Interoperabilità reale tra team e microservizi agentici indipendenti.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 5</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 5">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="10">
+              <header class="s-head">
+                <span class="badge">STANZA 6 DI 6 · PRODUCTION SU GCP</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 10 / 13</span>
+              </header>
+              <h2>Firestore, Eval, Runtime &amp; Gemini Enterprise</h2>
+              <p class="s-sub">Dati persistenti su cloud, test automatici, osservabilità e pubblicazione enterprise</p>
+              <div class="room-body">
+                <div class="room-left">
+                  <div class="patterns-box">
+                    <div class="box-label">CONCETTI &amp; PATTERN CHIAVE (ZERO SPOILER)</div>
+                    <ul><li>Dati su Firestore (mmfg_${TEAM_ID}_...): passa FIRESTORE_PROJECT_ID alfanumerico</li><li>adk eval + Deploy (us-central1): Agent Runtime (--otel_to_cloud) o Cloud Run</li><li>Publish su Gemini Enterprise + abilita prompt-response logging (OTEL_...=true)</li></ul>
+                  </div>
+                  <div class="chk-label">CHECKPOINT DI SBLOCCO (COSA DEVI VEDERE SULLO SCHERMO)</div>
+                  <div class="chk-list"><div class="chk-row"><strong>Firestore:</strong> <span>Letture/scritture live su Firestore senza mock_data.json (+ datastore.user)</span></div><div class="chk-row"><strong>Eval &amp; Deploy:</strong> <span>adk eval verde + Agent Runtime / Cloud Run live (LOCATION=global)</span></div><div class="chk-row"><strong>Enterprise:</strong> <span>Agente pubblicato su Gemini Enterprise App + guida in DEPLOY.md</span></div></div>
+                </div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/04_agentops.png" alt="Firestore, Eval, Runtime &amp; Gemini Enterprise"/></div>
+                  <div class="note-card">
+                    <div class="note-title">OBIETTIVO STANZA 6</div>
+                    <p>Dal laptop alla produzione reale: zero file effimeri, tracciamento attivo.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>$ uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 6</code>
+                <button type="button" class="copy-btn" data-copy="uv run python hackathon/verify_room.py --track &lt;1|2|3&gt; --room 6">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="11">
+              <header class="s-head">
+                <span class="badge">BONUS · STRETCH GOAL</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 11 / 13</span>
+              </header>
+              <h2>Spec-Driven Development con Antigravity</h2>
+              <p class="s-sub">Finite le 6 Stanze? Confronta sviluppo manuale vs Spec-Driven Development!</p>
+              <div class="split-body">
+                <div class="bullets-col"><div class="bullet-card"><h3>P1 · Luxury E-commerce</h3><p>Parti da SPEC.md e genera un server MCP per catalogo o prenotazione boutique.</p></div><div class="bullet-card"><h3>P2 · Cybersecurity</h3><p>Crea un Attacker Agent che inventa 5 nuovi payload per sfidare il guardrail.</p></div><div class="bullet-card"><h3>P3 · Corporate BI</h3><p>Migra kb_runtime su Firestore o genera un server MCP per tableau_datasources.</p></div><div class="bullet-card"><h3>Riflessione Chiave</h3><p>Ora che conosci ogni ingranaggio ADK a mano, sai guidare e verificare l&#x27;AI.</p></div></div>
+                <div class="art-stack">
+                  <div class="art-frame"><img src="assets/03_scale.png" alt="Spec-Driven Development con Antigravity"/></div>
+                  <div class="note-card">
+                    <div class="note-title">QUANDO USARE SDD</div>
+                    <p>Prima impari i fondamentali a mano, poi acceleri 5× con specifiche rigorose.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="cmd-bar">
+                <code>Mod. 48 Spec-Driven Development  ·  Mod. 32 Building MCP Tools  ·  doc-adk-training</code>
+                <button type="button" class="copy-btn" data-copy="Mod. 48 Spec-Driven Development  ·  Mod. 32 Building MCP Tools  ·  doc-adk-training">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="12">
+              <header class="s-head">
+                <span class="badge">MAPPA GEMINI PLATFORM · ATTO I + ATTO II</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 12 / 13</span>
+              </header>
+              <h2>Cosa Abbiamo Costruito &amp; L&#x27;Atto II Master</h2>
+              <p class="s-sub">I 4 pilastri di Gemini Platform: dal primo agente live al Zero-Trust completo</p>
+              <div class="pillars-grid">
+                <div class="pillar accent-green">
+                  <div class="p-head"><span class="p-tag">OK</span><h3>Oggi · Atto I (1–6)</h3></div>
+                  <hr/>
+                  <ul><li>BUILD: ADK, Custom Tools, Workflow, A2A</li><li>DATA: Migrazione reale su Cloud Firestore</li><li>SCALE: Agent Runtime (--otel_to_cloud) &amp; Cloud Run</li><li>PUBLISH: adk eval, Cloud Trace &amp; Gemini Enterprise</li></ul>
+                </div>
+                <div class="pillar accent-blue">
+                  <div class="p-head"><span class="p-tag">7–8</span><h3>Atto II · Build &amp; Scale</h3></div>
+                  <hr/>
+                  <ul><li>4 Motori RAG: RAG Engine, Retrieval, Vector, Search</li><li>Studio, Agent Garden &amp; Managed Agents API</li><li>Managed Sessions &amp; Memory Bank automatico</li><li>Code Execution &amp; Agent Sandboxes isolati</li></ul>
+                </div>
+                <div class="pillar accent-camel">
+                  <div class="p-head"><span class="p-tag">9–10</span><h3>Atto II · Govern &amp; Eval</h3></div>
+                  <hr/>
+                  <ul><li>Agent Identity (SPIFFE ID) per agente</li><li>Agent Gateway (Runtime, Cloud Run ALB, GKE)</li><li>Model Armor &amp; Semantic Governance Policies</li><li>Online Monitors, Simulated Eval, GEPA &amp; CI/CD</li></ul>
+                </div></div>
+              <footer class="cmd-bar">
+                <code>Atto II Live: https://mauripsale.github.io/maxmara-gemini-platform-student/hackathon/atto_ii.html</code>
+                <button type="button" class="copy-btn" data-copy="Atto II Live: https://mauripsale.github.io/maxmara-gemini-platform-student/hackathon/atto_ii.html">Copia</button>
+              </footer>
+            </section>
+            <section class="slide" data-idx="13">
+              <header class="s-head">
+                <span class="badge">CHIUSURA &amp; DEMO FINALE</span>
+                <span class="brand-tag">Max Mara × Google Cloud · 13 / 13</span>
+              </header>
+              <h2>Demo Day (5 min/team) &amp; Cleanup GCP</h2>
+              <p class="s-sub">Nessuna classifica: condividiamo architettura, guardrail e lezioni apprese</p>
+              <div class="pillars-grid">
+                <div class="pillar accent-blue">
+                  <div class="p-head"><span class="p-tag">01</span><h3>Architettura &amp; Stanze</h3></div>
+                  <hr/>
+                  <ul><li>Quale Porta avete scelto e perché</li><li>Quante Stanze avete sbloccato (1 -&gt; 10)</li><li>Come avete strutturato Workflow e A2A</li><li>Scelta runtime: Agent Runtime vs Cloud Run</li></ul>
+                </div>
+                <div class="pillar accent-green">
+                  <div class="p-head"><span class="p-tag">02</span><h3>Demo Live (2 Casi)</h3></div>
+                  <hr/>
+                  <ul><li>Caso normale end-to-end funzionante</li><li>Guardrail in azione (blocco a codice)</li><li>Output adk eval, Trace o Agent Card</li><li>Il bug più istruttivo risolto oggi</li></ul>
+                </div>
+                <div class="pillar accent-camel">
+                  <div class="p-head"><span class="p-tag">03</span><h3>Cleanup Obbligatorio</h3></div>
+                  <hr/>
+                  <ul><li>Elimina servizi Cloud Run mmfg-${TEAM_ID}-*</li><li>Rimuovi Agent Runtime &amp; agenti Enterprise</li><li>Pulisci collection Firestore mmfg_${TEAM_ID}_*</li><li>gcloud auth application-default revoke</li></ul>
+                </div></div>
+              <footer class="cmd-bar">
+                <code>Domanda finale: &quot;Quale pattern visto oggi portiamo in Max Mara lunedì mattina?&quot;</code>
+                <button type="button" class="copy-btn" data-copy="Domanda finale: &quot;Quale pattern visto oggi portiamo in Max Mara lunedì mattina?&quot;">Copia</button>
+              </footer>
+            </section>
+</main>
+<nav class="hud" aria-label="Controlli presentazione">
+  <div class="hud-left">
+    <button type="button" id="btnPrev">← Prec</button>
+    <button type="button" id="btnNext">Succ →</button>
+    <span id="hudCounter">1 / 13</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  <div class="hud-right">
+    <button type="button" id="btnFs">Schermo intero (F)</button>
+    <a href="../index.html">Torna all'Escape Room</a>
+  </div>
+</nav>
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let cur = Math.max(0, Math.min(total - 1, (parseInt(location.hash.replace('#', ''), 10) || 1) - 1));
+  const counter = document.getElementById('hudCounter');
+  const fill = document.getElementById('progFill');
+
+  function show(i) {
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+    counter.textContent = (cur + 1) + ' / ' + total;
+    fill.style.width = (((cur + 1) / total) * 100) + '%';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  document.getElementById('btnPrev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('btnNext').addEventListener('click', () => show(cur + 1));
+  document.getElementById('btnFs').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight' || ev.key === ' ' || ev.key === 'PageDown') { ev.preventDefault(); show(cur + 1); }
+    else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); show(cur - 1); }
+    else if (ev.key === 'f' || ev.key === 'F') { document.getElementById('btnFs').click(); }
+  });
+
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const txt = btn.getAttribute('data-copy') || '';
+      try {
+        await navigator.clipboard.writeText(txt);
+        const orig = btn.textContent;
+        btn.textContent = 'Copiato!';
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      } catch (_) {}
+    });
+  });
+
+  show(cur);
+})();
+</script>
+</body>
+</html>

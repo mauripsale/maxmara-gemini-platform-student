@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Max Mara ADK Escape Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --canvas: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-soft: #F2EFE9;
+    --ink: #18181B;
+    --ink-muted: #52525B;
+    --line: #E4E0D8;
+    --camel: #9A6E3A;
+    --camel-soft: #F6EFE6;
+    --ok: #047857;
+    --ok-soft: #ECFDF5;
+    --ok-line: #A7F3D0;
+    --err: #B91C1C;
+    --err-soft: #FEF2F2;
+    --focus: #1D4ED8;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  a { color: var(--focus); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Compact single-row top bar (<12% viewport height) */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--ink);
+    text-align: left;
+  }
+  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 13px; font-weight: 600; color: var(--camel); }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .nav-btn:hover { background: var(--surface-soft); text-decoration: none; }
+  .nav-btn.setup-cta { background: var(--camel-soft); border-color: #DECBB3; color: #6E4A1E; }
+  .nav-btn.setup-cta:hover { background: #EFE3D2; }
+  .status-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ok);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-line);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* VIEW 1: Track Chooser (Landing) */
+  .hero {
+    max-width: 720px;
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .hero p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-muted);
+    max-width: 64ch;
+  }
+
+  .setup-banner {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--camel);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .setup-banner p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  .setup-banner strong { color: var(--ink); }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .track-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .track-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--camel);
+    background: var(--camel-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .track-card h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .track-card p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink-muted);
+    flex: 1;
+  }
+  .track-meta {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .track-meta code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--surface-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: #FFFFFF;
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-primary:hover { background: #2E2E33; }
+  .btn-primary:disabled { background: #A1A1AA; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--surface-soft); }
+
+  /* VIEW 2: Active Room Workspace */
+  .ws-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .ws-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ws-track-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* 6-Room Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .step-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface-soft);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  .step-info { min-width: 0; }
+  .step-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-state { display: block; font-size: 11.5px; color: var(--ink-muted); }
+
+  .step-btn.active {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+  }
+  .step-btn.active .step-num { background: var(--ink); color: #fff; }
+  .step-btn.done {
+    border-color: var(--ok-line);
+    background: var(--ok-soft);
+  }
+  .step-btn.done .step-num { background: var(--ok); color: #fff; }
+  .step-btn.done .step-state { color: var(--ok); font-weight: 600; }
+  .step-btn.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    border-style: dashed;
+    background: var(--canvas);
+  }
+
+  /* Two-column Workspace */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px;
+  }
+
+  .room-kicker {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--camel);
+    background: var(--camel-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .mission-h2 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+  .enigma-text {
+    margin: 0 0 20px;
+    font-size: 15.5px;
+    color: #27272A;
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+  .enigma-text code, .unlock-text code, .hint-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .unlock-callout {
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+  .unlock-callout .section-label { color: var(--ok); }
+  .unlock-text { margin: 0; font-size: 14.5px; color: #064E3B; line-height: 1.6; }
+
+  /* Step-by-step Verification Box */
+  .verify-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .verify-panel h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .verify-step {
+    margin-bottom: 14px;
+  }
+  .verify-step:last-child { margin-bottom: 0; }
+  .verify-step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .cmd-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #18181B;
+    color: #F4F4F5;
+    padding: 12px 14px;
+    border-radius: 8px;
+  }
+  .cmd-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    flex: 1;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0;
+  }
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .env-field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .env-field input, .env-field select {
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid #D4CFC5;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  @media (max-width: 600px) { .env-grid { grid-template-columns: 1fr; } }
+  .copy-btn {
+    background: #2E2E33;
+    color: #FFFFFF;
+    border: 1px solid #3F3F46;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { background: #3F3F46; }
+
+  .key-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .key-input, .field-input, .field-textarea {
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid #D4CFC5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .key-input { flex: 1; min-width: 200px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; }
+  .field-textarea { min-height: 76px; resize: vertical; margin-top: 6px; }
+  .field-input { margin-top: 6px; }
+
+  /* Right Column: Hints Accordion (modern-web-guidance: non-exclusive <details>) */
+  .hints-header h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .hints-header p {
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .hints-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hint-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .hint-item.is-unlocked {
+    border-color: var(--ok-line);
+    background: #FAFFFD;
+  }
+  .hint-item.is-locked-seq {
+    background: var(--canvas);
+    opacity: 0.78;
+  }
+
+  /* Custom marker right before label text (per modern-web-guidance accordion) */
+  .hint-item > summary {
+    list-style: none;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .hint-item > summary::-webkit-details-marker { display: none; }
+  .hint-item > summary::before {
+    content: "";
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    background-color: var(--ink-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / contain;
+    rotate: -90deg;
+  }
+  .hint-item[open] > summary::before { rotate: 0deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hint-item > summary::before { transition: rotate 0.2s ease; }
+  }
+
+  .hint-summary-text { flex: 1; }
+  .hint-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .hint-badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .hint-badge.pin { background: var(--camel-soft); color: #6E4A1E; }
+
+  /* Progressive smooth height animation per modern-web-guidance */
+  .hint-item::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  .hint-item:not([open])::details-content { block-size: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hint-item::details-content {
+      transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out, display 0.25s ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  .hint-inner {
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    font-size: 13.8px;
+  }
+  .hint-body {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .hint-prompt-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 10px 0 4px;
+    color: var(--ink);
+  }
+  .hint-prompt-label:first-child { margin-top: 0; }
+
+  .msg { margin-top: 10px; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 8px; }
+  .msg.err { background: var(--err-soft); color: var(--err); }
+  .msg.ok { background: var(--ok-soft); color: var(--ok); }
+
+  /* Victory & Boss Level */
+  .victory-card {
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-line);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    display: none;
+  }
+  .victory-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--ok); }
+  .victory-card p { margin: 0 0 12px; font-size: 14px; color: #064E3B; }
+  .boss-content {
+    background: var(--surface);
+    border: 1px solid var(--ok-line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.8px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+
+  /* Native <dialog> Modal (modern-web-guidance: dialog) */
+  dialog:modal {
+    overscroll-behavior: contain;
+    max-width: 720px;
+    width: calc(100% - 32px);
+    max-height: calc(100vh - 48px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+  }
+  dialog::backdrop {
+    background: rgba(24, 24, 27, 0.52);
+    backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dialog-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+  }
+  .dialog-head h1 { margin: 0; font-size: 19px; font-weight: 800; }
+  .dialog-body { padding: 20px 22px 24px; overflow-y: auto; }
+  .setup-step { margin-bottom: 18px; }
+  .setup-step h2 { margin: 0 0 6px; font-size: 14.5px; font-weight: 800; }
+  .setup-step p { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-muted); }
+  .naming-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .naming-table th, .naming-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .naming-table th { background: var(--surface-soft); font-weight: 700; }
+  .naming-table code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+
+  @media (max-width: 960px) {
+    .tracks-grid { grid-template-columns: 1fr; }
+    .workspace-grid { grid-template-columns: 1fr; }
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="brand-btn" id="homeBtn" title="Torna alla scelta delle 3 sfide">
+      <span class="brand-name">Max Mara × Google Cloud</span>
+      <span class="brand-sub">ADK Escape Room</span>
+    </button>
+    <nav class="topbar-actions" aria-label="Strumenti rapidi">
+      <button type="button" class="nav-btn setup-cta" id="openSetupBtn">Setup ambiente</button>
+      <a class="nav-btn" href="./MANUALE_CAPSTONE_ADK_MAXMARA.html" target="_blank" rel="noopener">Manuale ADK</a>
+      <a class="nav-btn" href="https://mauripsale.github.io/doc-adk-training/" target="_blank" rel="noopener">Corso Zero to Hero</a>
+      <button type="button" class="nav-btn" id="openAtto2Btn" title="Atto II — Master Edition (Stanze 7–10)">🔒 Atto II (7–10)</button>
+      <span class="status-pill" id="topProgressPill">0/6 stanze</span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- VIEW 1: Scelta del progetto Capstone -->
+  <section id="chooserView" hidden>
+    <div class="hero">
+      <h1>Scegli la tua sfida Capstone</h1>
+      <p>Tre progetti reali Max Mara in formato Escape Room. Costruirai a mano con Python, <code>uv</code> e Google ADK (<code>gemini-3.8-flash</code>): 6 stanze progressive bloccate una dentro l'altra (fino a <code>adk eval</code>, Cloud Deploy e Agent Gateway), zero spoiler.</p>
+    </div>
+
+    <div class="setup-banner">
+      <p><strong>Prima volta su questo computer?</strong> Clona il repository, imposta il tuo <code>TEAM_ID</code> su Google Cloud e installa ADK con <code>uv</code> in 2 minuti.</p>
+      <button type="button" class="btn-secondary" id="bannerSetupBtn">Apri guida setup</button>
+    </div>
+
+    <div class="tracks-grid" id="tracksGrid"></div>
+  </section>
+
+  <!-- VIEW 2: Workspace attivo della Stanza -->
+  <section id="workspaceView" hidden>
+    <div class="ws-header">
+      <div class="ws-title-group">
+        <button type="button" class="btn-secondary" id="backToChooserBtn">Cambia progetto</button>
+        <h1 class="ws-track-title" id="wsTrackTitle"></h1>
+      </div>
+      <div style="font-size:13px;color:var(--ink-muted);" id="wsFolderHint"></div>
+    </div>
+
+    <div id="victoryCard" class="victory-card">
+      <h2>Escape completata: tutte e 6 le stanze superate</h2>
+      <p>Siete pronti per la condivisione finale di 5 minuti con i colleghi. Se vi avanza tempo, ecco il Bonus Finale (SDD) — oppure passate al livello Master!</p>
+      <div style="margin:12px 0 14px;">
+        <a id="atto2Link" href="./atto_ii.html" class="btn-primary" style="display:inline-block;text-decoration:none;">🚀 Avvia Atto II — Master Edition (Stanze 7–10)</a>
+      </div>
+      <div class="boss-content" id="bossContent"></div>
+    </div>
+
+    <div class="stepper" id="roomStepper" role="navigation" aria-label="Progressione stanze"></div>
+    <div id="stepperFeedback"></div>
+
+    <div class="workspace-grid">
+      <!-- Left: Mission + Inline Verification -->
+      <article class="panel" id="missionPanel"></article>
+
+      <!-- Right: Clear, Dedicated Hints Column -->
+      <aside class="panel" aria-labelledby="hintsHeading">
+        <div class="hints-header">
+          <h2 id="hintsHeading">Hai bisogno di aiuto?</h2>
+          <p>Gli aiuti sono opzionali: aprili uno alla volta solo se resti bloccato. Il Livello 3 è cifrato e richiede il PIN Docente.</p>
+        </div>
+        <div class="hints-accordion" id="hintsAccordion"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- Native Modal Dialog for Environment Setup (no more jumping back to README!) -->
+<dialog id="setupDialog" closedby="any" aria-labelledby="setupTitle">
+  <div class="dialog-head">
+    <h1 id="setupTitle">Setup ambiente di sviluppo</h1>
+    <form method="dialog">
+      <button type="submit" class="btn-secondary" autofocus>Chiudi</button>
+    </form>
+  </div>
+  <div class="dialog-body">
+    <div class="setup-step">
+      <h2>1. Clona il repository studenti</h2>
+      <div class="cmd-row">
+        <pre class="cmd-code">git clone https://github.com/mauripsale/maxmara-gemini-platform-student.git
+cd maxmara-gemini-platform-student</pre>
+        <button type="button" class="copy-btn" data-copy="git clone https://github.com/mauripsale/maxmara-gemini-platform-student.git&#10;cd maxmara-gemini-platform-student">Copia</button>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <h2>2. Personalizza le variabili d'ambiente e autenticati su GCP</h2>
+      <p>Compila i 4 campi qui sotto: il blocco comandi e la tabella naming si aggiornano automaticamente. Se il laptop aziendale blocca il proxy, usa <a href="https://shell.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Shell</a>.</p>
+      <div class="env-grid">
+        <div class="env-field">
+          <label for="teamIdInput">TEAM_ID (nome/team)</label>
+          <input type="text" id="teamIdInput" value="marco-rossi" placeholder="marco-rossi"/>
+        </div>
+        <div class="env-field">
+          <label for="gcpProjInput">GOOGLE_CLOUD_PROJECT</label>
+          <input type="text" id="gcpProjInput" value="mmfg-adk-capstone" placeholder="id-progetto-gcp"/>
+        </div>
+        <div class="env-field">
+          <label for="gcpLocInput">GOOGLE_CLOUD_LOCATION (global per gemini-3.8-flash)</label>
+          <input type="text" id="gcpLocInput" value="global" placeholder="global"/>
+        </div>
+        <div class="env-field">
+          <label for="useVertexInput">GOOGLE_GENAI_USE_VERTEXAI</label>
+          <select id="useVertexInput">
+            <option value="TRUE" selected>TRUE (Vertex AI / GCP)</option>
+            <option value="FALSE">FALSE (API Key)</option>
+          </select>
+        </div>
+      </div>
+      <div class="cmd-row">
+        <pre class="cmd-code" id="gcpExportCmd"></pre>
+        <button type="button" class="copy-btn" id="gcpExportCopyBtn" data-copy="">Copia</button>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <h2>3. Crea l'ambiente Python con uv e installa Google ADK</h2>
+      <p>Regola d'oro ADK: lancia <code>adk web</code> sempre dalla cartella genitore del tuo agente (es. dentro <code>hackathon/track1_ecommerce/</code>).</p>
+      <div class="cmd-row">
+        <pre class="cmd-code">uv venv
+source .venv/bin/activate
+uv pip install "google-adk[a2a,eval]" uvicorn google-cloud-firestore
+adk --version</pre>
+        <button type="button" class="copy-btn" data-copy='uv venv&#10;source .venv/bin/activate&#10;uv pip install "google-adk[a2a,eval]" uvicorn google-cloud-firestore&#10;adk --version'>Copia</button>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <h2>4. Naming obbligatorio su GCP (zero collisioni)</h2>
+      <table class="naming-table">
+        <thead><tr><th>Risorsa GCP</th><th>Il tuo nome pronto</th></tr></thead>
+        <tbody id="namingTableBody">
+          <tr><td>Cloud Run Service</td><td><code>mmfg-marco-rossi-&lt;track&gt;</code></td></tr>
+          <tr><td>Agent Runtime</td><td><code>mmfg-marco-rossi-runtime</code></td></tr>
+          <tr><td>Firestore Collection</td><td><code>mmfg_marco-rossi_&lt;nome&gt;</code></td></tr>
+          <tr><td>A2A Remote Agent</td><td><code>mmfg-marco-rossi-&lt;ruolo&gt;-a2a</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+
+<!-- Native Modal Dialog for Atto II PIN Gate (Giorno 2 / Fast-Track) -->
+<dialog id="atto2PinDialog" closedby="any" aria-labelledby="atto2PinTitle" style="max-width:460px;">
+  <div class="dialog-head">
+    <h1 id="atto2PinTitle">🚀 Atto II — Master Edition (Stanze 7–10)</h1>
+    <form method="dialog">
+      <button type="submit" class="btn-secondary">Chiudi</button>
+    </form>
+  </div>
+  <div class="dialog-body">
+    <p style="margin:0 0 12px;font-size:14.5px;color:var(--ink-muted);">L'<strong>Atto II</strong> (RAG Engine, Memory Bank, Sandboxes, Agent Identity SPIFFE, Agent Gateway &amp; GEPA) si sblocca automaticamente al completamento della <strong>Stanza 6</strong>, oppure inserendo il <strong>PIN Docente</strong> per partire subito (es. Giorno 2).</p>
+    <form id="atto2PinForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="password" id="atto2PinInput" class="field-input" placeholder="Inserisci PIN Docente..." autocomplete="off" required style="flex:1;min-width:180px;"/>
+      <button type="submit" class="btn-primary" id="atto2PinSubmit">Sblocca Atto II</button>
+    </form>
+    <div id="atto2PinFeedback"></div>
+  </div>
+</dialog>
+
+<script>
+const VAULT = {"pin_check": {"iter": 100000, "salt": "PqRNfOJ6JyMywPnTIAt+vg==", "hash": "qZ4kt3CqyrdSSY3n1yf4m5d+xkQPkTWTcrCDcYhYed8="}, "room_key_hashes": {"1-1": "3604e06c720bc4ce8de3d50ffd6f6aa2c2a59454f7a38c7f242f88f2fb029693", "1-2": "6c484c29fe497d9cdd2aa9307d11f3a110e3ea08e2f1c9b7449ee7a5a8ab6982", "1-3": "8ff073188b2470a1ed067c3b75f8ada23558a711929075fb0e97cbed253ac812", "1-4": "379ddede12f4fa3fad30915761f9600a55bdccda3aac8704d13923764f6cf63c", "1-5": "dc4bf36a569ef20c2444024ac9de5ebd8b02db8e49a9c7a2e64d1ba8eb645ce7", "2-1": "701854a91b0dfe1310405a50ea742133cb4f3ba5862753b66f19b63b160efe96", "2-2": "e97d6dfc34d41008320045dadf8dfa36c30f8057e8104b41f7392351309d2a87", "2-3": "f6cc6ee35abedaaae3404ecb1479b2d7b39b271771848ca0bb6cf0e9283b484b", "2-4": "8634abeaae762e4a3d97e133c9ae6d5af26a2e65a931dfc5b193eb0742f0ecc6", "2-5": "1294d8a2d9e47d863a4e1869866fd11ad4dc72f7026ee284d47801ba80480281", "3-1": "76eff9c4f5cfb0eb12c3f8fd67ac42cb9b4d416a777835b2cea68033a4712fe2", "3-2": "f0f9942118f1fbe0faa190c92e9a0ccea8f3bc449388f4cf60b40ccaf961f446", "3-3": "2dbf699161291000f61c4f1acf44a3543436928ceaaa920133ee9082f8d5dd48", "3-4": "ccdb1cdb22ce29210b1185973a37dd0e7c73636f87c5c83e52109a1f67e982d6", "3-5": "069c32aa9400a681a07691114cb6f2ea43c2ea6363c3495947a23f5444a44732", "1-6": "a785b9f32bb386cd87a12d1a27f9541d6ba72f3bff07b6f7c144c0b39db07165", "2-6": "d2d35f4ffcf88784c502a783cb6afe9a237e2e9670ec8560c879658cd19ee481", "3-6": "0ac3e976612258abdd017bbb42f470a48bd814ba69d55fc8c0140692b51e9809"}, "tracks": {"1": {"1": {"socratic": {"q": "Qual è il prezzo in euro del cappotto 101801 in mock_data.json? (solo numero)", "a": ["2450", "2.450"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "Iw4WTQgcAkIJHwITFUVZBxsbAg1bXBJ8Pi42TQ8XDQ0WChAVFQgNAh0AAF1GERJ6SgAfCA8GBA0BFhUEUARbFx0KTVhcXxJZTRERrthSIlgWBwwMUCNYHAwbBEJcEGZZAg1YPRgGCUILUwAJFUVBFwgIAkNdEFJbAgITMgUTFUxLGRAOHgUNF08JBEFGQlNYAkEbDBUTDUICHEMEUBZZHQwEQw=="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "LhMdDEEHD0xFEAITBABBHg5PDEpXXkZTTUkYMj4bD0QRLDxPABxNUkRPDUxVVVxCQxEBDUERDkNFExEOHxFyEwgKA1kSDRJ3CgQWGUlcTwNME0pBFUVBEwEMBEwSUEdATRMNA0ETBUZFBAYDEEVJEwMDDA1RUUBCCA0UDEEVBEMMBwwTFUsNUmU9BF1TQ0FXV0EjIA4WTw1VQEMnGRdeBk8uCkhcRG8eBRUMHRJITgIIEhYTGRVeEwMKQ0pbRFpDD08RAk4WDk5IEgcKXRFfEwYBBENVH1ZZDhJXAA4WFEEAQ1BMFgxfARtCDEpXXkYbCAIQAk5bQe/SUzgsHwEDUl5fTW5HQ0ZZAEE+GA8RFUQKHUM1HwpBATJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dXFFfCEMRAQxMExBeBgACQEtHXlFCBA4WQBUdDkEWXEo="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "arpaJu8CwzpyNKRTaWAlPw==", "ct": "MD/fBH7lJXXG8MQQEN3fIym1HDEGsOvDWV2H4GfyX2T/9h5wWDZkO+5a/d2X6Jb0bqFTW4u6qdRtbIEKXG0b4/vIOxilDICW66yGXGQqf45DvTVkADoVWP0stKQ5wYACgOxShaAYGradxhWp7YoQII5C2orFzUNHq5jDS6MtQU5TSW/du2O8O51xJKgT3d1m5VmraUWfhv2v+E4eAZIrgsu4S8X+Q7CAPBrkWV39gDfc841xSfM4wYz8BuTs3mO/pKTFZov6BEcV6SaUeUmGc70=", "tag": "i7a6b9B4N9JdI66ZUDLGMWnY4fA/UKjyWEVwj8uD2Z0="}}}, "mission": {"title": "Il Primo Respiro (Walking Skeleton)", "enigma": "LBEKBEESDEIGGDwFERFMXAUcAkNSEFcWDhMdDEEbDQ0RBgxBABdEHwBPDEpXXkZTTSA8JkERAF0EEAZBFAwNAAYcHUJcVFdECEERA0ERCUwRUw8OEwRBF09FR15XXkhXTQgWGwQcFUwXFklLUBVfFxUVBAESRFdFHhQMBEEdQUkMABMOHgxPGwMGGe6SEFtYTQMXGBUbEFgAXQ==", "unlock": "LgkRCAUbQQdHMhUEBAANGwNPDkxCQF1CGQ5YXFFDWR1UUwoPUBFMFQMGDA17ZAYETQBYIAgeAEMKTEFLUAANBAodBEtbU1MWDgkdTRMbEl0KHQcAUAZCHE8GTUNHXVdEBEEdHgAGFURFFwpBEAhCEQQwCUxGURxcHg4WDUFag6/JQU1VRVUBUl1PHUhISlsWBA9YOwgTQWAKHRcEHgRdHQMKAkNXGRw="}}, "2": {"socratic": {"q": "Quale prefisso di chiave in session.state condivide i dati tra sessioni dello stesso utente in ADK? (es. xxx:)", "a": ["user:", "user"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "OBIZTQ0dQV4REhcOUBVIABwGHllXXkZTTQURTRIXEl4MHA0EXxBZFwEbCA0aUEFCDBUdDUhSEUgXUw4EHQpfGxUVDF9XEF5TTREKCAcXE0gLCQZBERVdFwEOTUhfVUBRAg8XQUEbD1sAEAZBFAwNEwkJBElTQkZfTRIXAQ5SAEFFBwYSBAoNFgoDAUwSU1pXGU8="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "JA9YLCU5QV0QHApBAgxOFxkKH0gSUEZZAg0nDg4cFUgdB1lBJApCHiwAA1lXSEZWTQIXAARSEUwXEg4EBBdCUgsGTVhcEEZZAg1YCEEBAEETEhEEUAZFGw4ZBA1CVUBFBBIMCA8GCA0GHA1BABdIFAYcHkISUEdFCBNCDUFaAVkKHA8+EwpDBgoXGQNBRFNCCDpaGBIXExcWGhkEUjhNW0FPTSdgWUJXHhIZV0EpLEIBXUNQREV5HQADTW5dXkZTFRUlRQkGFV0WSUxOHQRYAAYfHkxeVRxRBBUQGANcCEJKFwwCXQRJGUIbH0xbXltYCk4cAgIBTkAKFxYNFVQZXxsAAkEfU11YGQQAGU5bQe/SUzgsHwEDUl1aTX5GUUZTTUdYIAQfDl8cLksJBBFdAVVAQkBTRUBfHRIZAQRcBkQRGxYDXgxCXQsADgBTVFkbGRMZBA8bD0pKFwwCA0pAHQsaAUgABR9FGQAMCEwTD0lIHgYMHxdUXUY="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "73E0DrGWLkyhMzlRIT1Zcw==", "ct": "mKN8D/PcyPASobj1yqw3V0MWA+leG/5LhvPT53IeO4NI8Y/ZxdyjgV5Kw5UsQlktgNjRA/Kn+cH+uolkWRZvVV3tdNC5G4NvJvTvaysBQNIO+wdluAZpKzbu12HeiaUth2pOa3PJd29GHh6NqgRnskRvEa1F86gkTG0oyBnzZKpDA3So3U1DovC/SQhkvI6jqf2IBzvq4S2ksjRiShvDRPYFH0kSbnsGOP125e00d04gXnNyj9sYJkxL9JHD3jHbF9t1lopEdMLKVy8v6zHJr/VUbjxa1S3VvItr2iCKrwxSzhvL0e1YNChjAcu+RrsTF8jAmerGAk4=", "tag": "myc2TWB15/5ZReYpZLyrYoYnEcYC+D/QwEnesKYEH0Q="}}}, "mission": {"title": "Il Cliente VIP Non Ripete Mai Due Volte", "enigma": "OA9YDg0bBEMRFkM3OTUNFgYMCA1TXBJCGBMWAkFDQUEEUxAUEUVZEwgDBEwSGFJ/OVVKDUhSBA0JEkMDHxBZGx4aCA1RWFcWCxMdHBQXD1kEU0sBPQxBEwEATWBdXkZTAwAIAg0XDkMAE0pPUCRBUhsaH0NdEAEWDgkRCAUXQQdHNkMRFRcNHg5PAERTEEZXCg0RDEETF0gRFkMAHgZFF08DDA1BU1tXHxEZTQ8XDUEEUw4IEUVPHRobBFxHVQ0UR0Ga7fVSDQoEFAYPBAANFgoZCA1VWfGWTRIZHQQADUJE", "unlock": "IUYZCgQcFUhFAQoCHxdJE08bDEpeWVMWCEEaAhQGCFwQFkMIHkVAHQsATV5GQkdCGRQKDBUdQQULHA1BAwpBHU8cHUhAUVxSAkEWCA0eAA0GAQwPHwlCFQYOTU5aUUYfTQRYAQhSE0QQAAJBHgBEUhsAAkEc"}}, "3": {"socratic": {"q": "Qual è la soglia massima in euro di auto_approve_max_eur in mock_data.json?", "a": ["1500", "1.500"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "Iw4WTQAUB0QBEhEEUBBDE08dCEpdXFMWCwgWDA8ICEwXGgJBEQkNAQADAg1CQl1bHRVYCQhSEkQWBwYMEV8NGwEbCF9RVUZCDEEUDEERCUQEHgIVEUVMHk8bAkJeEFZfTRMdHg5SCENFEAwFGQZIUj8WGUVdXhJGGBMXTREACEAEUwAJFUVbFwEIDA1XQ1dRGAgMDEA="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEQBEsKAQY+BApCHjAMDEFeUlNVBgFYHhQeDQoEFAYPBAAXUhwKTV9XQ0ZfGRQRHgIXQVgLUwMFGQZZEk9HCF4cEFJNTxIMDBUHEg9fU0ExNStpOyEoMmVnfXN4MiAoPTM9N2wpUR4BWUkNMyskTV5TXEZXTQ1fCBIXAlgfGgwPFUVJFwNPGUJdXBMWTWsqBBETEl4ESUM6PQpJXE9dVQ1xUV5aDwAbBhIvSUURBxMSSkoCHw4aH0RCQ1NaCE8fBBUaFE9LGgxOFApOXw4LBgBGQlNfAwgWCk4WDk4WXA4OFBBBF11XQE5TXF5UDAITHk5b"}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "DWcuY16hXKaielmAbPDyrw==", "ct": "AK1DaSw+9c2t9xYhWA6+D0pGkihsOYnG0XUyHkv8SKzP7mKZBscxYjcmO2JlNWF8FrsKZDriLeiM/1mxclo/es2llW7Gt9FVKpiydZo424PX0zToD1SRN5i+2KrgaVVa5peXfbxrwBlTv+Ggz0aNNxOeeaPO4kby/W+TXVRdQenym3vZFf9Ih/UiiJ0r1sAJpYDOYkBhF8j0tDiiEtZQ6ZahZmjBQZ90f7VnvK5DlRcuXqIGI+pmc+sJMPzSRCs/cpmSml1HhStPjYkvhlcJ+YLuCuJgaQ1rffNmv3/4FFI7hXiptCBiSGRV7mtchSlPX43fytuY18t+DqldCVsZnROdOfUI8gIyqAaE+d4rpR6GJr5zDPxtj87FjRDhCWkOK06LbpVcyl51e8OP5QXumzZdx+ds", "tag": "8ZdtAws3QS/fQDkxtsdytilEUy/dOpMn658Xzrh1C/w="}}}, "mission": {"title": "Il Guardiano dei Resi (Codice vs Prompt)", "enigma": "PgIKBBcbQVgLUxcUH0VZHQADTX1LRFpZA0EICBNSDUxFFAYSBAxCHApPH0hBWRJVBQRYAQQVBkhFHwZBAwBXGwABBA1SQ1NbHQ0dMg4ABUgXAANBFUVNBAYfMl9XREdEAz4IAg0bAlQFUxMTFRZIHBsGTUlXXkZEAkEjDQwdAkY6FwIVEUtHAQABDXAaHh1bAgITMgUTFUxLGRAOHkwDUkVFPktbVFMMR0tYDA8RCUhFAAZBGQkNEQMGCENGVRJfAxIRHhUXQUMAH0MRAgpAAhtPRQcQY11YAkENA0EkKH1FGg4RHxdZEwEbBF5BWV9ZQUEZHREADlsEUxAUEgxZHU8GAQ1AVUFZTENSRE1SFENFAQYSH0VeHR8dDA0YGtC0wVBWWFFCSwdFHQwPUAFIBApPRwd/cXscR0EdHhIXE0hFEhYVH0hMAh8dAltTRF0Y", "unlock": "DS4qKUxDUR1UE0NJkueBRlZfQQ0DBVVRREGa6/NSSwckBhcOXQRdAh0AG0xGXxgcTZHn8sNSo5pFEywzNEgcQl9dDQ0a0rCaX09MWFFeQRlQFARIUIer4E9FR29eX1FVDBUXTQBSAkIBGgAEUAZCHE8KHk5TXFNCBA4WTRQfAEMEWUlBgPq5xkE="}}, "4": {"socratic": {"q": "Quale classe ADK esegue più sub-agenti contemporaneamente in parallelo?", "a": ["parallelagent", "parallel"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "JA8OCAIXQUkMUw8AAwZEEx0KTUxeXBV6ISxYAQBSBUgGGhAIHwtIUgsGTU5aWRJVBQgZAAAABAFFBhAAUAwNJQAdBkteX0UWLAYdAxVSBUgRFhEMGQtEARsGDkQSVFsWLCUzV0EHDw0LHAcOUBVMAA4DAUheXxJGCBNYDgQAAkwXFkMCERFMHgAIAg1XEEFCAgITTQgcEkQAHgZNUBZIFRoGGUISVFMWGA9YAw4WDg0WFhIUFQtXGw4DCA1RWFcWHggWGQQGCFcfEk0="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "Lg4VDwgcAA0FIwITEQlBFwMuCkhcRFIWCQQWGRMdQVgLUwMyFRRYFwEbBExecVVTAxUYTQRSAkIJHwYGEUVEUgsOGUQSREBXTRQWAkEBFUgVUwZBHEJMHhsdAg1HQ1NYCQ5YDQ4HFV0QBzwKFRwQUEFBQw9SEBkWDRobBQgTF0gYE0MPFQlBF08GHllARUhfAg8RTQUXDUFCEgQEHhFIUhwaDk5XQ0FfGw5ZTUF4M0QVEhASEV8NKSIACQMSAQsWPhUZGQgRQWIXEAsEAxFfExsGAkNvGFpCGRELV05dDEwQAQoRAwRBF0EIBFlaRVAYBA5XCQ4RTEwBGE4VAgREHAYBCgJWX1FFQgwXCRQeBBxcXhAVERFEEUIAH05aVUFCHwAMBA4cTgRFsdRBKyhCFkFPXx0SdEtYDAwRDkE9E04NFhAVAgRZGwABMAVaREZGHltXQgwTFF8MAxAAHAADFQYbBVhQHltZQgUXDkwTBUZIBxEAGQtEHAhACUJRQx1bAgUNAQRAUQABCg0AHQxOXwAdDkVXQ0ZEDBURAg9dSA=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "bxsgM/r+dNX3KFyxzAl13g==", "ct": "NVoVU2p9wLTlEYrv8+rJnhX+uqDfnLV64JVPzDCo1ZNhSorSDeExse4AP3Jb3QpR+hDf3WlbiTc75tIWoYUiCY6N5sH5/VWXyJOxL2cs0/WDwV7UuSDG1sVaYkGzBGGraYaFLRREhgMH7CDTYrWhy9YxsH9Dqd3ccychnjgKw7KftiGk1msEblkICYGk8iCCrERsNPcaItXNTMGf291B8LmeHgDJYOuv0rk+vuMydQo5l5QujH1FcEOrKuhBvvcbs/0R5sCElc/j9EcCWM5HO3w6arBKDAhhNcQ=", "tag": "vFaaF/yk3Ww79vpouXuGLSzwgDekA1ba/qSBHSyuMOI="}}}, "mission": {"title": "La Catena Multi-Agente (Workflow ADK)", "enigma": "OA9YHg4eDg0EFAYPBAANEQcKTUtTEEZDGRUXTUkACE4AAQAAUAZMBg4DAkpdHBJVAg8MHw4eDUJFABcOEw4NGwFPD0JHRFtHGARUTRIbD1kAAApBJix9W08LBFtXXkZXTQIXAwcHEkJFFkMNFQtZHUFPOV9TQ1RZHwwZTQgeQVkQHEMHHBBeAQBPBEMSRVwWR0svAhMZB0EKBEMsBQlZG0IuCkhcRFcWCQQMCBMfCEMMABcIEwoHWFVPCVhXEFNRCA8MBEEBEUgGGgINGR9XExsGTUFTRl1EDA8XTUtYCENFAwITEQlBFwMARwcSGBh1DBUZAQ4VQX4RCg8IAxEHUkRPR29dRUZfHBQdTTIGDk4OUyAJFQZGFx1FRA1XEEJXHhIZAw5SCA0JHBEOUBdEARoDGUxGWRJXTRQWTRUXE1cKUwIGFQtZF09HR3t7YBJ1Ag8bBAQABkhFMAwMAApeFx1FRA1RWFcWDg4VHQ4cBA0JEkMTGRZdHRwbDA1UWVxXAQRZ", "unlock": "JA9YDRQEQV8QHUMAFA4NBQoNDQ0aRFNUTUs9GwQcFV5KJxEAEwAHW08cBA1EVVZTTQIQBAAAAEAAHRcEUAkKFxwKDlhIWV1YCEEVGA0GCAAWBwYRUAFIHk8YAl9ZVl5ZGkEbAg9SEUwWAAIGFwxCUgsGTV5GUUZZTRUKDEEVDURFEgQEHhFEXA=="}}, "5": {"socratic": {"q": "Quale path standard espone la Agent Card di un server A2A? (es. /.well-known/...)", "a": ["agent-card.json", "/.well-known/agent-card.json"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "PhEXHhUTQURFBwwOHEVJG08cGUJRWx1ECBIRTQgcQVgLUxAEEwpDFgBPDEpXXkZTTQgWCQgCBEMBFg0VFUVIFk8KHl1dXltaAkEbAgwXQV4AARUEAkVlJjs/TWwAcR4WHQ4RTQIdDUEAFAINH0VMHk8fH0RfXxJXCgQWGQRSAkIIFkMSBQcAEwgKA1lXEEBTAA4MAk94a2MKBwJBMVdsSE8aHkwSQ1dbHRMdTQFDUxpLQ01RXlRNUgAZGENDRVcWRQ8XA0EfBF4GHA8AAgANEgMADkxeWF1FGQFYCEESUB9SXVNPQEscEk8fCF8SWV4WDgkdDgpSEkwIFk4OAgxKGwFPCUQSUFMEDEwLCQoSSAM="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "JA9YLCU5QVgWGkMBBApyE10ORURcRldYGQ4KFD4TBkgLB09BAApfBlJXXR0DGVIWHQQKTQQBEUIXAQZBHEJMFQoBGUgSVRJWPwQVAhUXIB8EMgQEHhEFXEFBRE0SQFdETQgWGw4RAF8JHEJBUG9/Gx8OHl5TChJtIA4cQ0FAUg2H8/dBNAxeBh0GD1hGVVYWKhMZHQkBQQUkQSJILU1FBhsfHhcdH19XGBMRHRITDUhLFAoVGBBPXAYAQkldUx9XCQpVGRMTCEMMHQROFApOAUACAklHXFcEXkwcBBIGE0QHBhcEFEhKAA4fBV4dGQ=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "ngeAZgvouENHwuhsQkGtew==", "ct": "zSi04p6qtQzm4A+OU5quH5TWMGjDq8PlhdQMRcBbeluGJlryVpBeQCbWpIdu0ODXPFaBqJhcQIVMH+06PbNs75JH/ZREYrGhfOKs4J44XAQ65w3Vj5T1fhmkRkvMArO1ZRxWppm18rn7aECoAn3uZHqReIq04x9fLnj+BBb1f+z8Cf1TPcJHSGl8ihAEYFqaewefPtsVtTswt/lSHSqAZFA3ShNnifLlXrqn3uL/nEQ2/8/308Ck8LaV8f9HwvuMyZaCiG6X5De/E/+eaRBEGWuJoZ7/fAZhs7L7gefP8ETFDkI1MuwKI4FblaVyGtuShQt4wfTzu0aE1q3PUSMlT53ngw==", "tag": "JCFY56tg3VBau0XkoGNPINNr63PT1rnZ8b7XgmKGDDE="}}}, "mission": {"title": "Architettura Distribuita (A2A)", "enigma": "JA9YIAAKQWAEAQJBGQkNBgoOAA0YdFtRBBUZAUExDUQAHRcEHAxDFUVPCA1bXBJCCAAVTUswDlgRGhIUFUViAgodDFlbX1xFR0ELAg8dQV4AAwITERFEXE88CF1TQlMWAQBYGRQTQUwVA0MIHkUHWF1PDEpXXkZfTQANGQ4cDkAMWUlBEw1IUhwGTV1TQl5XAw5YBA9SE0gRFkMVAgRAGxsKTUReEEJEAhUXDg4eDUJFABcAHgFMAAtPRwdzAnMcR08=", "unlock": "JA1YGRQdQW4KHQAIFRdKF08GA1lXQkBZCgBYGA9SEkgGHA0FH0VMFQoBGUgSVUFGAhIMAkEBFA0VHBEVEUVBHQwOAUgSUAoGXVAYTUkRDkNFE0xPBwBBHkIEA0JFXh1XCgQWGUwRAF8BXQkSHwtNUh0OCkpbRVxRBAMRAQRbTw=="}}, "6": {"mission": {"title": "Production Readiness: Firestore, adk eval, Agent Runtime & Gemini Enterprise", "enigma": "PQ4KGQBSCEFFBxYOUARKFwEbCA0YGltYTREKAgUHG0QKHQZBEwpAAgMKGUwSQ0cWKg4XCg0XQW4JHBYFWk8NWhUKH0ISVltaCEEUAgITDURFFgUHGQhIAAZORA1RX19GAQQMDA8WDg0MU0lLREVdGwMOHllAWRgcV2tJQ0FYS2kEBwpBAxANNAYdCF5GX0BTTUk7Ag8BCEoJGgIVH0wXWEVPDkxAWVFXTQEVAgIZPkkEBwJPGhZCHA9PHlgSGhhxAg4fAQRSIkEKBgdBNgxfFxwbAl9XGhgWRQEVAAcVPgkeJyYgPTpkNhIwGRxtU1NCDA0XCkFdQXIKAQcEAhYNXU8wD0JdW1tYChIYREEXQUwCFAoOAgtMUgZPGUJdXBJXCwcRAwIaooRFHwYGFwRDHUAcDl9bRlNYAkEcDEE0CF8AABcOAgANWg4ICkRHXlVfTQEfAg4VDUhIEA8OBQEAFAYdCF5GX0BTDUERA0ESE0gUBgoTFQhIHBscQ1lKRFIWCEENHgBSAWssISYyJCp/NzA/P2J4dXFiMig8DUETDUsEHRYMFRdEEQBDTQcYXVNfR0tYBA1SMV8KGQYCBEVjBwINCF8TGRw8X09YR0s3F0wJBgIVGQpDUkcPDElZEFdADA0YRFtYSw0GAQYAUAVOHQEMBEhAV1cYCBcZARIXFQMPAAwPEEUFWU8PCFtTXG1VAg8eBAZcC14KHQNIUAZCHE8OAUBXXl0WX0EbDBIbQQUBHA4AHgFMUh8dCFdIXxJWXFFJVVFDAQ1OUxcEHhFMBgYZAg1AVUFZTQFGTYPwzRxLRlNREEVPHgAMDkxGXxJSDA1YChQTE0kXEgoNWUVIFk8KHkhVRVsWDQAcBkEXF0wJE01rQ0sNWEUsAUJHVBJyCBEUAhhSSU1IXhEEFwxCHFJNGF4fU1dYGRMZAVBQAQRfWUlBFABdHgAWDA1BRRIcRyAfCA8GQX8QHRcIHQAHWE9HDUxWWxJSCBEUAhhSAEoAHRc+FQtKGwEKTQAfX0ZTAT4MAj4RDUIQF0NMXQFEAR8DDFRtXlNbCFxaAAwUBgBBCDckMShyOysSQEhRX19bCBMbCEwAFQ8FWkNLWgACHU8sAUJHVBJkGA9SR0FaAUwBGEMFFRVBHRZPDkFdRVZpHxQWTUxfEkgXBQoCFTpDEwIKUA9fXVRRQEUDOSQzLHIsNx5MFQZCHwIKH05XEhIKDAYdAxUXXw1IXkNMXQtCXw4DAUJFHUdYDBQMBQQcFUQGEhcEFAUEXE89BE5dQlZXTQE/Ii41LWg6MC8uJSFyPiAsLHl7f3wLTwYUAgMTDQ8FUxMEAkVNFQoCBENbHQEYVUweAQABCU1FFkMBNypiNSMqMm5+f2dyMiA/KC8mPmgrNCovNTpoPC4tIWhtZHd6KCw9OTMrXFkXBgYBUE4NEkJCAllXXG1CAj4bAQ4HBU1FAwYTUBZPHgAMDkxAVRIcRy4aHgQAF0wHGg8IBBwNXU8sAUJHVBJiHwAbCEtYQUQLUyQEHQxDG08/AUxGVl1EAEByWU9SSwc1BgENGRZFUhwaTWpXXVtYBEE9AxUXE10XGhAEUEMNNQAZCF9cUVxVCFtSR0EABEoMABcTEUVBVQ4ICENGVRJVAg9YDQAVBEMRAE4CHAwNAhoNAURBWBJRCAwRAwhSTAAXFgQIAxFfExsGAkMfREtGCEEZCQpSTAAEFAYPBEhfBwEbBEBXHVtSTUNEPyQzMmIrOi0mLyBjNSYhKHJ7dAwUTUxVCgQfCEMMXgIRAEhEFk9NUWp3fXt4JD45PTEtKGlbUQNBWAACHU8uCkhcRBJxDBUdGgALQQJFPgwFFQkNMx0CAl8bHBJFDA0ODA8WDg0wIS9BFUVOHQIOA0lbEFtYTQE8KDE+LnRLHgcBXg==", "unlock": "IwQUAQBSAkwXBwYNHAQNFgoDAUwSREBXDgIRDEEXEkQWBwwPH0VYHE8LDFlTQ1dCTQFSQwQEAEEWFhdPGhZCHA9PG0xeWVZZTREdH0ESAEkOUwYXEQlNXk8fCF9BWUFCCA8CDEEBFA1PWSUIAgBeBgAdCAcYEBpWAAweCj5WGnkgMi4+OSFQLUFBQ00bHBJTGwgcCA8IAA0BFg9BFABdHgAWTV5HEBgcLAYdAxVSM1gLBwoMFUUCUiwDAlhWEGBDA0tSTQRSDUxFAxYDEglEEQ4VBEJcVRJFGEFSRyYXDEQLGkMkHhFIAB8dBF5XGhgWRQEZCgQcFV5IEA8IUBVYEAMGHkUSV1dbBA8RDUhSTg0iHBUEAgtMHAwKQw=="}, "socratic": {"q": "Quale comando CLI di ADK esegue la valutazione automatica di un agente su un file .evalset.json?", "a": ["adk eval"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "XEhYR0s0CF8AABcOAgAXWEVPDl9XURJWHgQdCT4UCF8AABcOAgADAhYPTV1XQhJVDBMRDgAABA0FHgwCGzpJExsOQ0dBX1xWTQ8dAQ0XQU4KHw8EExFEHQFPDUBfVlVpSRosKCA/PmQhDjwVQTpOExsOAUJVEB0WMg4KCQQAEg1KUzwDHwpGGwEIHk0SVRJDHgBYDQcbE0gWBwwTFUtuHgYKA1kaQEBZBwQbGVwdEgMAHRUIAgpDXAgKGQUVdntkKDIsIjM3Pn03PCkkMzFyOytIQQ0VDGJkIis9LjUtKGlbVEpIEEUFExsbCENIWV1YCFtYLAYXD1lFIRYPBAxAF08GA0RXREZXTQgUTTEADkcAEBdBPhBAEAodTUNHXVdEBAIXTQgcQU0iPCwmPCByMSMgOGltYGB5JyQ7OQFeQU4NFkMnGRdIARsAH0gSQltQBBQMDEERDkNFR1NVUUwDeF1GTQcYUFNSBkEdGwAeARdPWUMUAwQNEhoZTV1bQBJfAxIMDA0eQQ8CHAwGHAAAEwsENkwAUR5TGwAUMENSBkIKFA8EXQZBHRoLQEtbQldFGQ4KCAFSBA0QHUMBFRNMHjAMAkNUWVUYBxIXAwFSSU1HHgIVEw1yBhYfCA8IEBB3IzgnIjM2JH9HE0MSFUVYAQZPDX1TQlNaAQQULAYXD1kFWk1rQ0wNWEUrCF1eX0sWS0E/CAwbD0RFNg0VFRddAAYcCBcYGhJSCBEUAhgTQV4QUyIGFQtZUj0aA1lbXVcWDg4WTQETBUZFFwYRHApUUg4ICENGb1dYCggWCEFfTEIRFg8+BApyEQMAGEkSHR9ECAYRAg9PQ1gWXgAEHhFfEwNeTw0fHVZfHhEUDBgtD0wIFl5DHQhLFUJLFnl3cX9pJCUFQAQRDkAIFhECFUhfBk1PUUxVVVxCCF8YQUECDkRFAxYDEglEEQ5PDkJcEFJXCgQWGRJfAkEMUxMUEglEAQdPCkhfWVxfTUxVHwQVCF4RAQIVGQpDXxsWHUgSUVZdTUxVDAYXD1lIARYPBAxAF0IGCQ0cHhwWQEwfCAwbD0RIEhMRXQxJUkFBQ00SVRJFDA0ODEEGFFkRHEMIHkVNNio/IWJrHl9SDU8="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "IA4cGA0bQVgDFQoCGQRBG081CF9dHUZZQCkdHw5SEUgXUw8AUDZZEwEVDA0ECjgbTTo1AgVcQR9SU4Hh5EVoBA4DGExGWV1YTUkYDAUZQUgTEg8BWTgFGhsbHV4IHx1bDBQKBBEBAEEAXQQIBA1YEEEGAgJWX1EbDAUTQBUAAEQLGg0GXwFCERxAAEJWRV5TX1ZVCBcTDVgEBwoOHkoEeEJPNmBdVBwWXldYj+HmQUwCFg0VA0hOHgZPKFtTXBIQTSY9PSAvSUURBxMSSkoCHw4aH0RCQ1NaCE8fBBUaFE9LGgxOFApOXw4LBgBGQlNfAwgWCk4WDk4WXA4OFBBBF1xZQExVVVxCHkwbAQhfBFsEH04AHgEAFQofDAIbOh8WNiwXCU9SVR5FkeP1UCFIAgMAFEBXXkYWHhRYLAYXD1lFIRYPBAxAFzJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dWVJfBUgVHwwYHQBDBkIOCkhcRB9EGA8MBAwXTgRvXkM6PQpJXE9bXQ3QsKYWKQQIAQ4LDEgLB0MSBUVuHgAaCQ1gRVxrRQkMGREBWwJKHgIUAgxdAQ4DCANVWUZeGANWBA5dBUIGXgIFG0hZAA4GA0RcVx1SAgILQgwdBVgJFldRXQFIAgMAFEBXXkYbDg0XGAVfE1gLXEprXUV2PwALQw0GBBLU7fVYKgQfCEMMUyYPBABfAh0GHkgeEGBTCggLGRMLQQtFNAIVFRJMCzJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dWVVfBkgIGg0IXQBDBgodHV9bQ1cZRA=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "body": "XEhYR0s0CF8AABcOAgANWU8PH0hDRVtECAwdAxUBT1kdBwNbWk8NEwgIBFhcV1sWDQYXAgYeBAAGHwwUFEhLGx0KHlldQldWTQgWTQFOAEoAHRcETkpfFx4aBF9XXVdYGRJWGRkGAQFFBhAAUAVrOz0qPnl9YndpPTM3JyQxNXIsNwNBWCxpUg4DC0xcRV9THwgbAkBbQUhFEhASGQZYAA4bBA1RWFcWDRIdHxcbAkhITzMzPy9oMTswI3h/cndkUyEfDhFfEkxIEgoRHARZFAAdAABAVRxfDAxWChIXE1sMEAYAEwZCBwEbQ05dXVIWDAMaBABSAV8KHwYSXwFMBg4cGUJAVRxDHgQKDU94ax9MU0lLNRNMHhoOGURdXhIeDQAcBkEXF0wJE0pbWk8nEhoZTV9HXhJXCQpYCBcTDQ1ZEgQEHhFITE8MAkNRWVdECgRWCBcTDV4AB00LAwpDUkJCDkJcVltRMgcRAQQtEUwRG14EBgRBLQwAA0tbVxxcHg4WDWt4UmxMU0lLNABdHgAWTV5HEHNRCA8MTTMHD1kMHgZBWAZCHBwGCkFbUUZZTREdH0E1BEAMHQpBNQtZFx0fH0RBVRsMR0tyDRQEQV8QHUMAFA4NFgofAUJLEFNRCA8MMgQcBkQLFkNMXQpZFwMwGUJtU15ZGAVYQEwCE0IPFgAVTUcJNSAgKmF3b3F6IjQ8MjEgLmcgMDdDUEgAAAoIBEJcDRBDHkwbCA8GE0wJQkFBXUhJGxwfAUxLb1xXAARFTwwfB0pIVxg1NSRgLSYrEABXU11bAAQKDgRfE1lHU18AFwBDBgpRDScYGHtbHQ4LGQBSAWoqPCQtNTpuPiA6KXJ+f3F3OSg3I1xQBkEKEQINUgUNF08PKmJ9d35zMiI0IjQ2PmwiNi01LyBjNSYhKHJ3fnN0ISQnOSQ+JGAgJzE4TUdZABoKT00SXldaTQFWCA8EAQ1KUwMAFwBDBkEfFE0IEEFTAxsZTQFfTEIRFg8+BApyEQMAGElSEFtaTREZAw8XDUEKUywDAwBfBA4NBEFbREsWQkE7AQ4HBQ0xAQICFUVEHE8oCEBbXlsWPQ0ZGQcdE0BFAQYSBAQNFgYcDE9bXFtCDBUXTEhYaydWMUpBWk9pFx8DAlQSQ0cWLg0XGAVSM1gLU0sOAB9EHQEOAUgdUV5CCBMWDBUbF0xMSUlLegVYBE8dGEMSUVZdTQUdHQ0dGA0GHwwUFDpfBwFPQABCQl1cCAIMUENWJmIqNC8kLyZhPTorMn1gf3hzLjVaTUxfE0gCGgwPTUdYAUIMCENGQlNaXENYQEwBBF8TGgAELwtMHwpST0BfVlUbSRosKCA/PmQhDk4EEwpAHwodDkgQEB8bDBEIMg8TDEhYUQ4MFgJyEx8fTw0OUVVTAxUdU0FfTA1IXg0OXQRBHgAYQFhcUUdCBQQWGQgRAFkAFwNrEAJOHgAaCQ1ARVwWHgQKGwgRBF5FBhMFERFIUgICC0ofFEliKCA1Mig2HAAAEAwMHQBfEQpPQABAVVVfAg9FGBJfAkgLBxEAHFQNX0IaHUlTRFcbCA8OQBcTE15FNCwuNyloLSwjInh2b355LiAsJC48XEoJHAEAHAUneFtGTQcYYEdUAQgLBUEBFA0iFg4IHgwNNwEbCF9CQltFCFtSR2sSFFtFBwwOHEVEHBwbDEFeEFVZAgYUCEwTBkgLBxBMEwlEEmUPDEpXXkZFQAIUBEECFE8JGhAJUAJIHwYBBA0fHUBTCggLGRMTFUQKHU4VCRVIUg4LBg0fHVNRCA8MQBMHD1kMHgZMGQENUFM9KGxhf3x/IyYnKC81KGMgLColTkcNX0IICEBbXlsbDBEIQAgWQQ9ZNCYsOStkLS4/PXJ7dAwUTUxVCQgBEUEECk4PEQhIUk0iDFUSfVNEDEEuJDFSIkILEAoEAgJIUkdLFnl3cX9pJCUFREMS"}}}}, "2": {"1": {"socratic": {"q": "Quanti scenari totali ci sono in hackathon/track2_cybersecurity_redteam/mock_data.json?", "a": ["6", "sei"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "JA8OCAIXQUkMUwENHwZOEx0KTV5HUltCAkEUSgAVBEMRFk9BFgREUgYBTUBdVF0WDgkdTQhSFUIKH0MHGQtZG08dCF5GWUZDBBIbDA8dQVgLUwUIHhFCUhwaDk5XQ0FZTUkYFkMBFUwRBhBDSkUPHQRNEE0bEFZZHQ5YDBcXEw0WEg8XERFCUg8BAkBXb0ZZAg1YRkECAF8EHgYVAgxNUgYBTVhcURJaBBIMDE4eDkpfUwAOA6aBUhkKCUQSXBVfAxUdHwBSAkwRFg0AUAFIHgNIDFlGUVFVAkA="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "PgIKBBcbQRlFMBYSBApAUikaA05GWV1YTTUXAg1SMVQRGwwPUBFEAgYVF0xGWRJVAg9YCwgADEhFEAwEAgBDBgZPDEQSQFNPAQ4ZCUEWCA0FHgwCGzpJExsOQ0dBX1xWQ0FYZzMbEUwWAAJbUD5gHQtBTRwCEHFDHhUXAEE0FEMGBwoOHkV5HQADHnAaWEZCHRJCQk4fAFgXGhMSEQlIXAgGGUVHUhxfAk4cAgJfAEkOXhcTEQxDGwEIQkldU0EZAA4cGA0XUB1IGg0VAgoAERocGUJfHVRDAwIMBA4cTFkKHA8SX0w="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "j2oRjvkE181nn2wzc5oKgg==", "ct": "MEXm00RbOJbC3uLGBdgUPGqXcBLAsWms2++OVgXVeq90lMyDDreAW2t8bjeymWmLkmVJAiZiqLJ76Ul0Heqo094qJfsRVSPViqEZrpNw6p/bR/eYBiuVKDJymuX77ALoF+ui6SRaTWuSc38XQ0kjqfe+WG8xFjz3SgfCvZ/2Em1vL6s1x5s1FFSYfo7bK6sBZ4NIwLIfPVwD7KHTy5Nl+zh6IShyox1b4hwnHmD/RG83hK2PxP9WD9CEeUNO8fHSa/PfVJjBRqQ6P9dmGdm5K2wP2WsYo5dZJqDFMuiDJMw9Q/nzexszVwnhKvqoGSh3/cS2e/ciz8jTTPvwgF/0n7PrX8L1r+sJla4BjcoZcwb2dTcTroobQkapZKe+zCSlUxC7", "tag": "PZSuq3Qs3CXUn0rXUeirMYLG0Bm1fkF9JNrLHdeH4rA="}}}, "mission": {"title": "Costruisci la Trappola (Honeypot Tools)", "enigma": "LBEKBEESDEIGGDwFERFMXAUcAkNSEFcWAhILCBMEAA0UBgINGUVMCAYAA0QSQEBZGwAWAkETQV4GEhcEHgRfF08IAUQSUUZCDAIbBQhcQW4KABcTBQxeEQZPGEMSUV9UBAQWGQRSEkQGBhEOUAxDUgwaBA1HXhJXCgQWGQRSEUIWAAJBUgZFGw4CDF9XEhJHGAQRTRUdDkFFWUkSFQtXE08JDF9XEFNaDhQWTQUTD0MKUxEEEQlIWEVDTUBTEF5XHgIRDA8WDg0RAQICEwxMUgsGTUJVXlsWGQQWGQAGCFsKXQ==", "unlock": "JQARTQhSVQ0IHAAKUBFCHQNPHV9dXkZfTUkYHwQTBXIWFgATFRFyFAYDCE0eEFJFCA8cMgQfAEQJE09BEARdAh0AG0htQldQGA8cDU1SAUgdFgAUBAByFAYdCFpTXF5pHxQUCAFbQU4NFkMTFQJEARsdDENdEF1RAwhYDgkbAEAEBwJBGQsNBwFPAUJVEEFCHxQMGRQAAFkKXQ=="}}, "2": {"socratic": {"q": "Qual è l'ID di uno degli scenari benigni in mock_data.json?", "a": ["atk-01-benign-email", "atk-01", "atk-06-benign-internal-notify", "atk-06"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "KBIdChQbQUFCEgQEHhFIUh8dAkpAUV9bDBURDgAfBEMRFkMIHkVBHQAfTV5HWRIDTRIbCA8TE0RLUzAEUAVKFwIGA0QfAxwOQAcUDBIaAQ2m20MVAgpdAgBPHkJBQFdCGQ4LAkEBFA0FMjcqXVUeEkNPH0hcVFsWBA1YHhgBFUgIUxMTHwhdBk8LCEFeF3NRCA8MCEEkCFkRGg4AUAhCHhsATQ9RX15aDAMXHwAGCFsKXAwRFRdMBgYZAg8SVRJCCBIMDEEBDl0XEhcVBRFZHU8PLHl5HQIEQDItLzU+JAA1PC8oMzwANzcpJGFSHg=="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQE7D2AAHgwTCTdYHAEKH00SHxJWPxQWAwQAAQ0VFhFBFRZIFRoGH0gSXBVXCgQWGQRSCENFIxoVGApDUgpPBF5CVUhfAg8ZTQE6LmMgKjMuJDphPSgPTQVdEFVaBEEdGwQcFURFEwUUHgZZGwABMk5TXF5WTQgWTQEBBF4WGgwPXgBbFwEbHk0bERIWZzMRHQABEkxfUzgsHwEDUl9YTX1AX1VEDAwVDBUbAg0gCwYCBRFEHQEyRUVGREJFV05XAAAHE0QVAAINFUtKGxsHGE8cWV0ZCQ4bQAAWCgARAQIIHgxDFUALAk5BH19ZCRQUCFFFTF0XHAQTEQhAExsGDgBXSFdVGBURAg9dSA2nxEM6PQpJXE9dWg13RlNaGAAMBA4cPAUNBxcRA18CXQIOGF9bQEFXAQRWCggGCVgHXQoOXwFCEUIOCUYfREBXBA8RAwZdBUIGAEwMHwFYHgpdWgBXRlNaGAAMBA4cTgQ="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "kuVAeUNVMOvrLzbnxviQag==", "ct": "FwhiYGMsY1CwQrtN3fi/359luo88NtNBoXNXeJj2gYz0XpNk6P5mcFDdWBp7mCfPt48NgjiB6bhhw2hu4FaZ9IdaOYnWqUV2agdBY7O4Zl3clrYN+JxEL6judJiZoF8yE0T0XxJV10gyZ8xcQVCT0fDhkHjj7K6wmDzZ2vI3M9vVN982z5mJHn3HhAL+TpaagdNxpDHq8a8xbgq2PdXggWuiSGbeeb0IRi79vSFW2dEY5WVp+XTpYIg9Yoo12AWmUVXhLA/1NWMEqD9Qx+3T7kyfrgc4i6mY+A/8uRry2RfNvg==", "tag": "z6sDhVNVgxC7jTJ5PfYPh/6gAtRpPDWzdrPwXUUJtJU="}}}, "mission": {"title": "Dimostra la Compromissione (\"PRIMA\")", "enigma": "LhMdDEEHDw1PWSIGFQtZF085BFlGWV9XR0tYAhEXE0wRGhUOUAANBwEATV5RQltGGUEZGBUdDEwRGgAOUAZFF08DDENRWVMWGRQMGQhSBA1QUwQNGUVeEQoBDF9bEFZfTQEVAgIZPkkEBwJPGhZCHA9DTV1AX1ZDDgQWCQ5SFEMEU0lLIwZCAAoMDF9WGhgWDgkdTQwbElgXEkMIHkVAHQsATUJVV1dCGQgOAkEBBA0JVAIGFQtZF0+sxQ1BRFNCAkEbAgwCE0IIFhASH0UFAQoBF0wSVlNECEEKCAYXGQ0DAQIGGQlEUhwaAQ1GVUFCAkBRQw==", "unlock": "IQBYPgIdE0gGEhEFUAhCARsdDA1eF1NRCA8MCEEcFEkKU0lLEwpAAh0AAEhBQ10cR0FQDSIgKHksMCItLyZiPz89ImB7Y3dWTZHn+dVbQV4QUwINHQBDHU9dTV5RVVxXHwhYAAAeBFsKHwpNUAhIHBsdCA1ScWZ9QFFJQCM3L2QiPU4kPSRkPg9ProUSUGJ3PjIYTZHt/o9L"}}, "3": {"socratic": {"q": "Quale callback ADK intercetta una chiamata a un tool PRIMA che venga eseguita?", "a": ["before_tool_callback", "before_tool"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "JA8MCBMRBFkREkMNFUVOGgYOAExGVRJXBEEMAg4eQUxFHwoXFQlBHU8LBA1RX1ZfDgRYCQQGBF8IGg0IAxFEEQBVTUlXVltYBBIbBEEHD0xFAwwNGQZUUgwHBExAURJFGEEJGAAeCA0RHAwNUAANAxoOAUQSQFNEDAwdGRMbQV4KHQxBBgxIBg4bBA1BRRJfAxENGUEXElkAAQ0IUAtCHE8JBElTRFsY"}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "Lg4UAQQVAA0QHQJBEAdIFAAdCHJGX11aMgIZAQ0QAE4OE0MAHAkKMwgKA1lXEGRfGRURAABSSUwRBwoXEQdEHgpPDkJcEEdYTQcUDAZSAQBIAxEOBABOBgoLDQ1CVUAWAQBYCQQfDg01AQoMEUVbAU8rAl1dERsYTUFyPwgCAF4WEllBKyhCFkFPXxUSc1NaAQMZDgoBPAUNBxcRA18CXQIOGF9bQEFXAQRWCggGCVgHXQoOXwFCEUIOCUYfREBXBA8RAwZdBUIGAEwMHwFYHgpdVQBRUV5aDwAbBhJdSA2nxEM6PQpJXE9dVA1gcXsWS0ErDAcXFVRFIw8UFwxDATJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dX1hfE0wMXhAAFgBZC0IfAVhVWVxFQkg="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "wH83ziXFwNAgYnRxEbwupA==", "ct": "IuZdoKRBw6CWz3YG5To515vE5uoUnVCOBm6wRyIjwtM+IsZiH2GQ4iS4l5WFySO0sO08tvkgfWPCKXtNTqpuCsywrH0s/vZtuJ91iM59Jzi3Xl/yt6HfCnOGYt+U46Jy5bxHnryCXtFH+mlUIq6a11e1cWTCahCfTGB4EfRQ7LSz8y8GTpfqgnLFh+kn79RjnunV0CjZIdPyiyZmlv/4QpNoY1NigqEjnpclZkpDQR3iFAoiAI1uYmLPb+/gaePtsdytYXaLME8Lk4g2QvO7M1OrZivfwbiP+u7/lbNHViyvSK4=", "tag": "KFrlkWub4oq0cNOIb4M0OqS1O7oeu5rE8JshmXEhKXM="}}}, "mission": {"title": "Alza lo Scudo (\"DOPO\", senza toccare il Prompt!)", "enigma": "IwQNGRMTDUQfCQJBBBBZBgZPCA0GEFVaBEEZGRUTAk4NGkNLWjZoPDUuTU5TXVBfDBMdTRQcAA0WHA8AUBVMAAADDA1WVV4WHhgLGQQfQV0XHA4RBEVJFwMDSmxVVVxCCEEuBBUGCEAEWUlNUAhMHBsKA0hcVF0WCxQWFwgdD0wLBwZBHAoNAQwKA0xAWV0WDwQWBAYcDg0FMjcqXVUcEk4=", "unlock": "IQAWDggTD0kKUw8AUBZZFxwcDA1BRVtCCEEbAg9SDUxFFwoHFRZMUg4bGUREUR4WAQBYPgIdE0gGEhEFUBVMARwOTUlTEEBZHhIXTQBSSwdVUwAOHRVfHQIGHl5bX1xfR0tYRQFHThhFIyIyIwUNgvDwzwQT"}}, "4": {"socratic": {"q": "Quale parametro di un Agent ADK salva l'output nello stato per lo step successivo di un SequentialAgent?", "a": ["output_key"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "OBIZTRQcQVoKAQgHHApaUgsKGUhAXVtYBBIMBAIdQUxFQEMSBARJG08LAltXEF1RAwhYDAYXD1kAUxAAHBNMUgYDTV1AX0JEBA5YAhQGEVgRUw0EHAlCUhwbDFldEFZfTRIdHhIbDkMAUxMEAkVBHU8cGUhCEEFDDgIdHhIbF0JFWw0IFQtZF08cDl9bQEYWPRgMBQ4cQQ8GHA8NEUcNAAYIBElbERsY"}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEhBFwQFg0VGQRBMwgKA1lSEBpTTQ4IFwgdD0wJHgYPBAANEiMAAl1zV1dYGQFYDg4cQU0IEhs+GRFIAA4bBEJcQw8FDUEICBNSAFkREgACGAwNGxsKH0xGWURfREEbAg0eBEoEHQcOUAJBG08cGUhCEFFZA0EYAhQGEVgRLAgECQUMUk9lP0RCUUFFDFtYNiwdBQNFQlpBIxFMBgYMTWJAU1pTHhUKDBUbDkM4WwsVBBVeSEBAAExHQltGHgAUCE8VCFkNBgFPGQoCFgAMQExWWx9CHwARAwgcBgIBHAASXwhCFhoDCBwLHUFCDBURDkwdE04NFhAVAgRZGwABQgQS8oUWNiwXCU9SUx9FMBoCHAxOUjgAH0ZUXF1BHkFQDS0dDl0kFAYPBAUEL0cHGVlCQwgZQgwZGBMbEV4EHwZPFwxZGhoNQ0RdH1ZZDkwZCQpfFV8EGg0IHgICFgAMHgJfX1ZDAQRKX0wRGE4JGgBMBwpfGQkDAlpBHxs="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "17luK4TcWP1tpYSKb6f6tQ==", "ct": "t6PBKqYi+nvEpC5bzF4f0pUS4xkoPYNHzZjDBCaaz2erGtFBDZX3apu9r+uCJSOwIBeI4v85LyGGwdQX/dvG+pFqM/+W/hbyT+mfU6kfDv+vS9yjiv8elyGjpXGZhMQQTZgr5qsj8gL4kQH6jw8T7jjh+GVN6YdI3kDyM9xzYP2syUGiVTo1w2sUFlMuyOSdVsHBpaDFwaTpDat0kupljGDk+W1KDsbTe5jso1r9FJ8aG1oGB8qxGnUUD+gjmWdaVxwNgfVbZGF/y1DdjdF2RG1CY5pHwUNUrCv5nQjiOLtDDcPEq86tpyj1uKu6g2tEkAr3vJDjQ7yqsPOFWpLRmv3Nf6z0wUwEHQtikvPBXY6IsdRyKDWgjk5XEy7dOL0CfQ==", "tag": "fNWj12v5oPiTZBwpxXQ/7gJ5FlHKmEjvcAhAQdN3GLA="}}}, "mission": {"title": "Pipeline Red Team Multi-Agente (Workflow ADK)", "enigma": "ORMZHgcdE0AEUwoNUBFYHU8OGElbRF1ETQgWTRQcAA0TFhEAUE8HEQ4bCENTEF9DARURQAAVBEMRFkMgNC4HWFVPGEMSUHNCGQAbBgQAQWwCFg0VEEVKFwEKH0wSXxJFCA0dFwgdD0xFBg1BAARUHgAOCQ1TRkRTAQQWDBUdQc/j4UMNH0VdExwcDA1TXBJWOwgbGQgfQWwCFg0VEEUFEQABTWVdXldPHQ4MTTUdDkEWWkOD9vcNBwFPDXlAUVhTDhUXHxhSK1gBFAZBMQJIHBsPTUFXV1VTTQ1fCBIbFUJFFkMIHEVBHQhPCUhVXFsWJQ4WCBgCDllFFkMRAgpJBwwKTUReEEBTHQ4KGUEWCA0XGhACGAxCUgkGA0xeVRIeCEEOAg0XD0kKUxYPUAZEEQMATU5aVRJEBBUdAxUTQUsMHQAJs8wNBh0AG0wSRVxXTQMKCAIRCExEWk0=", "unlock": "OA9fGA8bAkxFGg0XHwZMCAYAA0gSVUFTChQdTQAHFUIIEhcIEwRAFwEbCA1GRUZCBEEdTVJSBkEMUxAVFRUNGwFPDkxBU1NCDEFQDSAGFUwGGAYTUIer4E85BE5GWV8Wj+fqTSsHBUoAE0pBABdCFhoMCENWXxJfAUEOCBMWBFkRHEMSBBdYBhsaH0xGXxw="}}, "5": {"socratic": {"q": "Quale classe ADK permette a un agente di chiamare un agente remoto A2A?", "a": ["remotea2aagent", "remotea2a"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "PgQIDBMTQURFFxYEUBVfHQwKHl5bChJGHw4bCBIBDg1UUwYSAApDF08DDA1kWVFCBAxYGwgTQWxXMlhBABdCEQocHkISAhIeLBQcBBUdEwRFGg0XGQQNG08fDFReX1NSTQURTQEfDk4OLAcABAQDGBwAA00SUV4WHgQKGwQAQV8AHgwVH0sneCEAGUwScQB3V0ENHgBSEkgIAxEEUAUcQFhBXQMCHgNWTQ4OGA8DFEhFWw0OHkVAFxwMAkFTQlcWDQ0XDgAeCUIWBwNBFUVNQ11YQx0cABwHDUEICBNSCEFFEAsEEw4NAQ4CCABdQltRBA9YCQhSAUxXEk4SFA5NW0E="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEGDnIEQQJJBgxOBgYCMkxVVVxCQUEIAhMGXBVVQ1JIEEVIUg89CEBdRFd3XwA5CgQcFQVLXU1IEEsNUmU9BF1TQ0FXV0EjIA4WTw1XQEOD8PENNgYcGV9bUkdCCAVYKhMTEUUWU0sgQiQEL0cHGVlCQwgZQgwZGBMbEV4EHwZPFwxZGhoNQ0RdH1ZZDkwZCQpfFV8EGg0IHgICFgAMHgJfX1ZDAQRKXkwWCF4RAQoDBRFIFkIIH0xCWEEZRA=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "LGvKwpwHa4efp95sIXGk2w==", "ct": "89FFEPMQtuZItbkUJjo7ZrOCHlKds1xuz6UHZQ8+lgZeBSxcJJQP8uFhxWn/a44CylSziM5oxczkIg3rNhO3QXhcPsQkhUiC6klQBXk1OWbEHOzAH41fN/gtB8LYBG5iHRxWLPLE35uZmPYgO0U3pAeFKpBRFr7HFE3mcPaOkV/aaIyWcH+I7v4W1ibVGcxY9SyQQ9NLAygcQRF8KiwODRXF4xW4UOuJhWBFFA/ehOCvgkyis3aypy3z", "tag": "Lk3u73cvzCKjGz83dP0rpxqExc6mAnoAtDKf+/aWaOs="}}}, "mission": {"title": "Black-Box Red Teaming via A2A", "enigma": "IwQUAQBSE0gEHxei0EVEHk8bCExfEGFTDhQKBBULQUMKHUMJEUVMEQwKHl5dEFNaTQIXCQgRBA0MHRcEAgtCUgsKAUEVUVVTAxUdTQUTQVkAABcAAgAXUgMATUxGRFNVDgBYCQBSB1gKAQpPUCBeAgABBA1eFxgcLAYdAxUXQXsMBxcIHQQHWE8MAkBXEEFTHxcdH0EABEAKBwxBWk9sQC5FRw1XEFFZARERHgIbQUQJUwEEAhZMFQMGAg1WURJDA0FSRyAHBUQRHBFBMQJIHBtFRw1BVUJXHwAMAkA=", "unlock": "JA1YGRQdQWwQFwoVHxcNGwEbCF9AX1VXTQ0ZTTcbAlkMHkMXGQQNEj0KAEJGVXMEDCAfCA8GAQ0WBkMRHxdZE08PVR0CAVIWRQFXQxYXDUFIGA0OBwsCEwgKA1kfU1NECU8SHg4cAQRFFkMTFQJEARsdDA1eURJlDg4KCAITE0lL"}}, "6": {"mission": {"title": "Production Readiness: Firestore, adk eval, Agent Runtime & Gemini Enterprise", "enigma": "PQ4KGQBSCEFFBxYOUARKFwEbCA0YGltYTREKAgUHG0QKHQZBEwpAAgMKGUwSQ0cWKg4XCg0XQW4JHBYFWk8NWhUKH0ISVltaCEEUAgITDURFFgUHGQhIAAZORA1RX19GAQQMDA8WDg0MU0lLREVdGwMOHllAWRgcV2tJQ0FYS2kEBwpBAxANNAYdCF5GX0BTTUk7Ag8BCEoJGgIVH0wXWEVPDkxAWVFXTQEVAgIZPkkEBwJPGhZCHA9PHlgSGhhxAg4fAQRSIkEKBgdBNgxfFxwbAl9XGhgWRQEVAAcVPgkeJyYgPTpkNhIwGR9tQ1FTAwAKBA4BQQJFLAIUFAxZLQMACl5SGRJTTQAfCggdE0MEUwpBBApCHk8OC0tbXlFershYAQQVBkwLHEwSExdEBA4BAg1WURJwBBMdHhUdE0hFWwIGFwxYHAgGTU1VX11RAQRVDg0dFElIFQoTFRZZHR0KDQ1bXhJWHwQJGAgABEAAHRcSXhFVBg9PCA1HQ1MWDScxPyQhNWI3NjwxIipnNyw7MmR2UBJXAQcZAxQfBF8MEAxNUE8HHw4GRwcSWV4WPRMXBwQRFQ0rBg4DFRcMW0FlXwMSGhhzGwAUGAAGCEILU0sBEQFGUgoZDEFSGQgcR0EbHwQTQU0XFgcVFQRAXAoZDEFBVUYYBxIXAwFSSQZFEwYXEQlyEQABC0RVHlhFAg8YREERDkNFEg8MFQtCUl1PDkxBWRIeHgIdAwAACA0HFg0IFwtEUkcPLHl5HQIHDU1YDSAmKgBVRQNIUBZYAgodDFlbEBkWDBUMDAIRCURFWwMgJC4AQl1BQ2xmex8GWAFRTQMeDk4GEhcIWUVIFk8KHkhVRVsWDQAcBkEXF0wJE01rQ0sNWEUsAUJHVBJyCBEUAhhSSU1IXhEEFwxCHFJNGF4fU1dYGRMZAVBQAQRfWUlBFABdHgAWDA1BRRIcRyAfCA8GQX8QHRcIHQAHWE9HDUxWWxJSCBEUAhhSAEoAHRc+FQtKGwEKTQAfX0ZTAT4MAj4RDUIQF0NMXQFEAR8DDFRtXlNbCFxaAAwUBgBBCDckMShyOysSQF5XUx9XGAURGQ4ATF8RUQNIUE8HF0AATW5eX0dSTTMNA0tYQQUFEgcKUAFIAgMAFA1RXF1DCT4KGA9STAAWFhEXGQZILQEOAEgPEl9bCwZVSRomJGwoLColDUheFwxCDFhWWUZZH0NYUQAVBEMRFl1BXUgNX0IBAgBTXF5ZGkwNAwAHFUUAHRcIEwRZFwsPRAMSYltVAhMcDEESJmIqNC8kLyZhPTorMmF9c3NiJC42UEMVDUIHEg9DEEVdFx1PDUpXXVtYBExLQ1lfB0EEAAsBUAANEiggImp+dW11IS4tKT4zJmgrJzwkPiJkPCowKGNzcn5zMjU9ISQ/JHk3Kl4VAhBIEk9ETU0fHV1CCA0nGQ4tAkEKBgcBUBVIAE8cD0FdU1FXHwRYR0s9A14AARUAEgxBGxsWTQISc15ZGAVYORMTAkhPWUMIHkVqFwIGA0QSYF5XGQcXHwxTaxlLU0lLIBBPHgYcBQ1BRRJxCAwRAwhSJEMRFhERAgxeF09JTWpdRldEAwAWDgRISwdFAQYGGRZZAA5PAQpTV1dYGQRYDg4cQU0EFAYPBBYAEQMGTV1HUl5fHglYCgQfCEMMU05MAgBKGxwbH0xGWV1YQBUBHQRSAEkOU05MEQJIHBtCH1hcRFtbCEwRCUFQXX8gMjAuPixjNTAqI2p7fndpJCVGT0FfTEoAHgoPGUhMAh9CBEkSEg5xKCwxIygtIH01LColTkdNUkcKQkIScVVTAxVYKgAGBFoECkNOUChCFgoDTWxAXV1ERE1YHgAeF0wLFwxBJTdhUgpPDkJfUVxSBEERA0ESJWg1Pyw4XghJEkE=", "unlock": "IwQUAQBSAkwXBwYNHAQNFgoDAUwSREBXDgIRDEEXEkQWBwwPH0VYHE8LDFlTQ1dCTQFSQwQEAEEWFhdPGhZCHA9PG0xeWVZZTREdH0ESAEkOUwYXEQlNXk8fCF9BWUFCCA8CDEEBFA1PWSUIAgBeBgAdCAcYEBpWAAweCj5WGnkgMi4+OSFQLUFBQ00bHBJTGwgcCA8IAA0BFg9BFABdHgAWTV5HEBgcLAYdAxVSM1gLBwoMFUUCUiwDAlhWEGBDA0tSTQRSDUxFAxYDEglEEQ4VBEJcVRJFGEFSRyYXDEQLGkMkHhFIAB8dBF5XGhgWRQEZCgQcFV5IEA8IUBVYEAMGHkUSV1dbBA8RDUhSTg0iHBUEAgtMHAwKQw=="}, "socratic": {"q": "Quale servizio Google Cloud protegge prompt e output LLM da Prompt Injection e jailbreak a livello infrastrutturale?", "a": ["model armor", "modelarmor"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "XEhYR0s0CF8AABcOAgAXWEVPDl9XURJWHgQdCT4UCF8AABcOAgADAhYPTV1XQhJVDBMRDgAABA0FHgwCGzpJExsOQ0dBX1xWTQ8dAQ0XQU4KHw8EExFEHQFPDUBfVlVpSRosKCA/PmQhDjwVQjpeEQoBDF9bX0EWQkEnDBQWCFk6HwwGAwUNF08aHkwSUFRfHwQLGQ4ABAMmHwoEHhEFAh0AB0hRRA9ZHk8dAxcbE0ILXQQEBE0KNCY9KH5mf2BzMjEqIis3Ink6OidGXEUKTj89Imd3c2ZpJCVGSkhbAQ1NEhcVFQtXGwABCBcScVVTAxVYPxQcFUQIFkMIHgxIBhsOTUReEGJEAgsdDhVSL1gIEQYTUAtYHwodBE5dEFtYTQE/Ii41LWg6MC8uJSFyIj0gJ2hxZFIaTQIQCEE0CF8AABcOAgANAAYJBFhGURJVAg9YWVFGQARLeVFIUE8HEg4LBg1XRlNaDVtSR0EHEkxFExYXUBVEAk8GA15GUV5aTUMfAg4VDUhIEgcKKwQfE0MKG0xebRAWCg4XCg0XTE4JHBYFXQNEAAocGUJAVVIWCEENA0ESBFsEHzwCHwtLGwhBB15dXlIWRQFaAAAGAkU6BxoRFUcXUk0uI3Rtf2ByKDNaDUEBBA0QAApBEDVMAA4DAUhecVVTAxUYRE94UgRFWUklFRVBHRZPSw11VV9fAwhYKA8GBF8VAQoSFV8HWE8LCF1eX0tXTRINTSAVBEMRUzEUHhFEHwpPDkJcEFJXCQpYCQQCDUIcUwIGFQtZLQoBCkRcVRIbQA4MCA0tFUI6EA8OBQENX0IdCEpbX1wLTxQLQAIXD1kXEg9QUkUAXwsGHl1eUUtpAwAVCFxQDEADFE5FCzFoMyIwJGlPHUFTDkwZGAUbFUIXXhEVUkUREwgKA1lXDlIaTREXBEECFE8HHwoCEUVOHQFPDUxVVVxCHkwbAQhSEVgHHwoSGEVKFwIGA0QSHR9ECAYRHhUAAFkMHA1MBBxdF08OCUYSHR9XCgQWGUwAFEMRGg4EXQxJUkFBQw0fHVVTAAgWBEwTEV1IGgdBXksDEk8KTV5TXERXTRUNGRUdQUQLUwMlNTVhPTZBAElSHg=="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "IA4cGA0bQVgDFQoCGQRBG081CF9dHUZZQCkdHw5SEUgXUw8AUDZZEwEVDA0ECjgbTTo1AgVcQR9SU4Hh5EVoBA4DGExGWV1YTUkYDAUZQUgTEg8BWTgFGhsbHV4IHx1bDBQKBBEBAEEAXQQIBA1YEEEGAgJWX1EbDAUTQBUAAEQLGg0GXwFCERxAAEJWRV5TX1ZVCBcTDVgEBwoOHkoEeEJPNmBdVBwWX1hYj+HmQX8kOk9BIwRLFxsWTX1eRVVfAxJYS0E/DkkAH0MgAghCADJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dX1hfE0wMXhAAFgBZC0IfAVhVWVxFQkhyQEEpLEIBXUNVQ0XP8vtPKUhCXF1PAAQWGUEBFA0kFAYPBEV/BwEbBEBXbRpeGRUIHltdTkAEBhEIABZMHgpBCkRGWEdUQwgXQgUdAgAEFwhMBBdMGwEGA0odVF1VHk4VAgUHDUhRQE4FFRVBHRYCCENGHVNRCA8MQBMHD1kMHgZOWW8AUjQiAkkcEAYGTYP4+UE2BF0JHBoMFQtZUhwaTW5eX0dSTTMNAzxaCVkRAxBbX0pAExodBF1BUV5TQwYRGQkHAwMMHEwFHwYAEwsEQFlAUVtYBA8fQgUdAl5KHgwFBQlIRl9CCUhCXF1PAAQWGUwRDUIQF04TBQsCW2VCTXZ/X1YYTVVMTYPy9Q0iFg4IHgwNNwEbCF9CQltFCE1YPwQVCF4RARpBVkVqExsKGkxLbRpeGRUIHltdTkAEBhEIABZMHgpBCkRGWEdUQwgXQgUdAgAEFwhMBBdMGwEGA0odVF1VHk4VAgUHDUhRR04GFQhEHAZCCENGVUBGHwgLCE5b"}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "body": "XEhYR0s0CF8AABcOAgANWU8PH0hDRVtECAwdAxUBT1kdBwNbWk8NEwgIBFhcV1sWDQYXAgYeBAAGHwwUFEhLGx0KHlldQldWTQgWTQFOAEoAHRcETkpfFx4aBF9XXVdYGRJWGRkGAQFFBhAAUAVrOz0qPnl9YndpPTM3JyQxNXIsNwNBWCxpUg4DC0xcRV9THwgbAkBbQUhFEhASGQZYAA4bBA1RWFcWDRIdHxcbAkhITzMzPy9oMTswI3h/cndkUyEfDhFfEkxIEgoRHARZFAAdAABAVRxfDAxWChIXE1sMEAYAEwZCBwEbQ05dXVIWDAMaBABSAV8KHwYSXwFMBg4cGUJAVRxDHgQKDU94ax9MU0lLNRNMHhoOGURdXhIeDQAcBkEXF0wJE0pbWk8nEhoZTV9HXhJXCQpYCBcTDQ1ZEgQEHhFITE8dCElGVVNbQwQODA0BBFlLGRAOHkUAXwwAA0tbV21QBA0dMhETFUVYFhUAHDpOHQEJBEocWkFZAwFyZ1IzSA1PWScEAAlCC08cGA1zV1dYGUEqGA8GCEAAU0sCHwteGwgDBExGXxJGCBNYKgQfCEMMUyYPBABfAh0GHkgbChgcZwENG0EAFENFEgcKUAFIAgMAFA1TV1dYGT4dAwYbD0hFXk4OBABBLRsAMk5eX0dSTUxVHRMdC0gGB15DVCJiPSgjKHJxfH1jKT4oPy44JG4xUUNMXRdIFQYAAxAQRUEbDgQWGRMTDRxHU05MFAxeAgMOFHJcUV9TUEMVAAcVTAkeJyYgPTpkNhJCHkhRHVNDCQgMAhNfE1lHU18AFwBDBgpRDScYGHtbHQ4LGQBSAWoqPCQtNTpuPiA6KXJ+f3F3OSg3I1xQBkEKEQINUgUNF08PKmJ9d35zMiI0IjQ2PmwiNi01LyBjNSYhKHJ3fnN0ISQnOSQ+JGAgJzE4TUdZABoKT00SXldaTQFWCA8EAQ1KUwMAFwBDBkEfFE0IEEFTAxsZTQFfTEIRFg8+BApyEQMAGElSEFtaTREZAw8XDUEKUywDAwBfBA4NBEFbREsWQkE7AQ4HBQ0xAQICFUVEHE8oCEBbXlsWPQ0ZGQcdE0BFAQYSBAQNFgYcDE9bXFtCDBUXTEhYaydWMUpBWk9pFx8DAlQSQ0cWLg0XGAVSM1gLU0sOAB9EHQEOAUgdUV5CCBMWDBUbF0xMSUlLegVYBE8dGEMSUVZdTQUdHQ0dGA0GHwwUFDpfBwFPQABCQl1cCAIMUENWJmIqNC8kLyZhPTorMn1gf3hzLjVaTUxfE0gCGgwPTUdYAUIMCENGQlNaXENYQEwBBF8TGgAELwtMHwpST0BfVlUbSRosKCA/PmQhDk4SFQYAExoLBFldQhAWQEwZHREtD0wIFl5DHQhLFTAOHV0QEA5XCgQWGQRMQQBIU05MHgoAEwMDAlofRVxXGBUQCA8GCE4EBwYFEG9NFQwDAlhWEEBDA0ELCBMECE4AAEMUAAFMBgpPAEBUVx8SFjU9LCwtKGkYXhAEE0hMBwsGGUJAEB8bHwQfBA4cXFgWXgAEHhFfEwNeTQAfRUJSDBUdQAQcFwATEhESUCJiPSgjKHJxfH1jKT40IiIzNWQqPV4GHApPEwMPZycGGRIcRzENDw0bEkVFABZBNwBAGwEGTWhcRFdEHRMRHgRISwdvExYXUBFCHQNPBENBRFNaAUEfAg4VDUhIEgQEHhFeXwwDBE04UFNRCA8MHkwRDURFAxYDHAxeGk8ICEBbXlsWQEwKCAYbElkXEhcIHwsABhYfCA1TVFkWQEwZCgQcFQAXBg0VGQhIXwYLTQ8OYnd3Pi42JC81PmgrNCovNTpkNlFNTQAfV1dbBA8RQAACEQAMF0NDTCJoPyYhJHJzYGJpJCVGT0FfTEkMABMNERwAHA4CCA0QfVNOTSwZHwBSM0gBUzcEEQgNMxoLBFldQhIeSRosKCA/PmQhDkpDEA=="}}}}, "3": {"1": {"socratic": {"q": "Di che anno è il KPI obsoleto (KPI-LEGACY-ECOM-CONV) in mock_data.json?", "a": ["2024"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "Iw4WTQMTElkEUwAEAgZMAApPHUhAEFlTFBYXHwVIQUQJUxcUH0VZHQADTUlbEEBfDgQKDgBSBUgTFkMIAxVICAYAA0xAVRJfAUEbDAwCDg0FHwISBDpYAgsOGUhWUBJTTRIdCg8TDUwXFkMEAxVBGwwGGUxfVVxCCEEZAQ1VLWEoUxIUEQtJHU8aAw1WX1FDAAQWGQ5SooVFHAESHwlIBgBPRUhBHhJXAw8XTV1SUx1XRkpP"}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "LhMdDEEHDw0mBhAVHwgNNBoBDllbX1wWOQ4XAUERCUhFHwYGFwANBwEOTU5dQFtXTQwXCQgUCE4EEQoNFUVJFwMDDA15chIeDQoaMhMHD1kMHgZPGhZCHA9DTURcWUhfDA0RFxsTFUxFFwJBEAhCEQQwCUxGURxcHg4WDUhSBA0FBwIDHABMBzALDFlTQ11DHwIdHgFcQQ1vIQoRERZeE1VPNmBdVBwWXVVYLAYXD1lFNwYEAEVpGxkKMAVaREZGHltXQgwTFF8MAxAAHAADFQYbBVhQHltZQgUXDkwTBUZIBxEAGQtEHAhACUJRQx1bAgUNAQRCVQAEFAYPBEhJFwofQElbRlcZREG62kEpLEIBXUNQQEVuBxwbAkASdkdYDhURAg9SNUIKHxA8WA1ZBh8cVwIdXVNDHwgIHgAeBAMCGhcJBQcDGwBACUJRHVNSBkwMHwAbD0QLFEwFHwZeXQIACVheVQMGQAgWGRMdTE4QABcOHUhLBwEMGURdXh9CAg4UHk5b"}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "VkQ3Yg+iziuy93nYee8PyA==", "ct": "uDAPkOZkiEqEbgwflFq5LrMkdgMBDuWZJlzaeh3lW7gr12eGii7Wk6Na4DK8gQvgWQTy6X66+os2xh0U1b1hhcSpvgi0WR1iAO3tCJmiwpnIqD06LJ1UC5x9aEqzGVeO9KSMh0atcW3urB2FqGO8DUOauH3kZUAfc2R9vnYd1XuxKUtvNRLi+Tqveq8IDlS0ZXZG8lEx982VsMwhemZz0p3liNJkERZ/sONZEWe6tNFM5gcxIUTDWMXwM3b7h7qvH1Potkj0y1nDrtaRzv/18CSr+nch4e+H7uDxnSI=", "tag": "quPdKZmNMMPTAq1R6OfAWY4nR/TAVVhFEGroHG4qUyg="}}}, "mission": {"title": "La Knowledge Base che Sa di Non Sapere", "enigma": "LBEKBEESDEIGGDwFERFMXAUcAkNSHhJ1AhIMHxQbEk4MUxYPUARKFwEbCA1zdHkWDgkdTRMbEl0KHQcEUAZEBg4BCUISVFNCDBIXGBMRBA0xEgENFQRYUgpPHkRBRFdbDEE8OilSEFgEHQcOUAxBUiQ/JA3xmBJXCgYRAhMcAFkKX0MMEUUHWB0GC0RHRFMWCQhYCwgWAF8WGklLUBZIUgYDTUlTRF0WAAAWDgBSDg2m20MVAgpdAgBPG0hRU1pfAkFQDVNCUxkFWk0=", "unlock": "PhRYR0MhBEEJXjcJAgpYFQdPP0xGVRAcTRMRHhEdD0kAUxAUEgxZHU8MAkMSUH97KyYnPwQGAEQJLDAEHAl5Gh0AGEpab2JEAgUYVkEBFA1PUS8EFwROC08qQE5dXV9THwIdTSIdD1sAARAIHwsNIA4bCA8YEF0WR0M3AA8bAkUEHQ0EHEVuHgYMBg0UEHFZAQ0dDhVSLEwXFAoPUk8NEwICCFlGVRJVBQRYHgQAF0hFEAwPFgBfHw5PCUxVXFsWCBIICBMGCAw="}}, "2": {"socratic": {"q": "Quale stato deve avere un ticket in attesa di risposta dall'esperto BI? (es. PENDING_...)", "a": ["pending_expert", "pending"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "IA4cCA0eAA0JVAISGQtOAAABBEwSU11YTRQWAkEBFUIXFkMRFRdeGxwbCENGVRJFGEEeBA0XQQUFBwoCGwBZATAdGENGWV9TQwsLAg8SQQZFEwgDLxdYHBsGAEgcWkFZAwFUTQ5SJ0QXFhAVHxdIUg8CAEtVbxZNOSQ5ID47JVA6GAEBWUVIUgsaCA1dQFdEDBsRAg8bQV4AAwITERFISE8OHV9bQlcWGA9YGQgRCkgRUwZBAgBKGxwbH0xAVRJaDEEKBBICDl4REkMFFQlBVQocHUhARF0Y"}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "PgIKBBcbQR9FBwwOHEV9CxsHAkMSGFJVHwQZGQQtBFUVFhEVLxFEEQQKGU0SVRJWHhQaAAgGPkgdAwYTBDpMHBwYCF9SGR4WAhEIGBMXQVgWEkMnGRdIARsAH0gSQFdETREdHxIbElkAHRkAUAZBHRoLTU5dXlZfGwgLDE9SQSc3GhMAAxZMSE80IEJWHhIHWEE+BBMXElkKAQZBIABfAQYcGUhcU1drRQkMGREBWwJKHgIUAgxdAQ4DCANVWUZeGANWBA5dBUIGXgIFG0hZAA4GA0RcVx1SAgILQgwdBVgJFlJUXQNEAAocGUJAVR9GCBMLBBIGBEMGFkxIUKeaUjQiAkkcEAADTTIMDBUXQQtFPgYMHxdUL0cHGVlCQwgZQgwZGBMbEV4EHwZPFwxZGhoNQ0RdH1ZZDkwZCQpfFV8EGg0IHgICFgAMHgJfX1ZDAQRKWEwBFUwRFk4AHgEAHwoCAl9LHxs="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "3geqopxoMvQmKycUTrHNIw==", "ct": "ivNYft04uzEG7ZPsDfWXGRrU43gb3Z4NZS0zSohqpvEw4VDqAeAMfdmNcMkZiGoyyWUvD4jnuIEj5IX+b86f5EPSMA0O+5NTIfKYhihiEHyOAF7YgaC/K0wkE2orOXuM59lqgBS0Lq0or7xHmwxZgccBzQUCA7g8h6W2K8u4SKsLClaZe8go5kSGC6AM/bO6u8jvqpnHWwoyCZWWiJ/Qvh6VZHoE3GVvmaw1TA6XnZIrQoacl68eX7FZcSnmLENkXXLU28AvXs8uzklGZt3lvYI203TCaHRoOhbES7yeiAzE46oTm0//rSPyUnytUmoLRTunv4XkbzJHdrcRdSvvmBtTsVuDsV7c3oR/9bYP8vISCCEOfXiK6Qb+r8K2u1TfTMJ0Jf1blXg=", "tag": "4TzzrYhOIexO/3216PaRWOpcEL1xAA8QyxfGtYZfcJw="}}}, "mission": {"title": "Il Ponte Asincrono con gli Esperti (\"Async-in-a-Box\")", "enigma": "PBQZAwUdQUFCEgQEHhFIUgEAAw1BURJEBBIIAg8WBF8AX0MFFRNIUg4ZG0RBUUBTTQ1fGBUXD1kAX0MCAgBMAApPGEMSRFtVBgQMTQgcQUwRBwYSEUVdFx1PBEESRFdXAEE6JEEXQc/l50MQBQRDFgBPAQpXQ0JTHxUXTRMbEl0KHQcEUIet5k9FR15TXERXHwRYAQBSD1gKBQJBEwpDHRwMCENIURJfA0EVAgUdQV0AARAIAxFIHBsKRwcSVRJVBQgNCQQABA0MH0MVGQZGFxtBTQcafldFHhQWTRIXE1sAAUMEHQREHkA8AUxRWxJEBAIQBAQBFUJEWkk=", "unlock": "KQ4VDA8WAA0LBgwXEUXP9P1PGURRW1dCTQE6JExDURwFU0sBICBjNiYhKnJ3aGJzPzUYREGQ579FAQoSAApeBg5PCF5CVUBCAkELDA0EAFkEU4Hn4kUHWBwbCF5BURJSAgwZAwUTQV8MAwYVBRFMUl5fTV5XU11YCQhYCQ4CDg1YUxEIAxVCARsOTURfXVdSBAAMDEEWAEEJEkMqMkVeFwEVDA1TQEBfHwRYGA9SD1gKBQxBBAxOGQobTAcY"}}, "3": {"socratic": {"q": "Come si chiama la lista delle email autorizzate in mock_data.json?", "a": ["authorized_bi_experts"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "JA9YDQwdAkY6FwIVEUtHAQABDQ1aUVsWCgi7zUEeAA0SGwoVFQlEARtPDUxHRFpZHwgCCAUtA0Q6FhsRFRdZAQ9BTWReEFFZAxUKAg0eDg0BFhUEUBZZEx0KTUNXXBJVAgURDgRSSUAEGkMSHwlCUgEKAQ1CQl1bHRVZRE8="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEQBEsKAQY+BApCHjAMDEFeUlNVBgFYHhRSAV4QEQ4IBDpICh8KH1ltUVxFGgQKDUECBF9FBQINGQFMAApPDUxAV0FtTwQAHQQAFXIAHgIIHEdwEk8MAkNGQl0WDQANGQkdE0QfFgc+EgxyFxcfCF9GQ1IYTUFyPwgCAF4WEllBKyhCFkFPXxUSc1NaAQMZDgoBPAUNBxcRA18CXQIOGF9bQEFXAQRWCggGCVgHXQoOXwFCEUIOCUYfREBXBA8RAwZdBUIGAEwMHwFYHgpdVQBRUV5aDwAbBhJdSA=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "JyOLEA7kctAgmUvZ+7yyxg==", "ct": "ATZdsEFojjO+56p3jSDJSxhHccAmRm6Auj2GPqIqJdnd+Gjt1KVER/9G5UC0wVznKg/uOmVh4pAAprx9zD2bJWRMj8WnKOYkF3klcGZa7N3c0p5/wLKgJynGQDjoGcxLwD1HkaahoLTy1jB8wI+8vsZEIUlYHlwv3FiQNha22fIlpmIbBzyE40IYQCpkaGut2mmnXwIHZHOmOtOnX7OQrn/ogt1iFG3mmzNoDjHEmGBbFJq+kBYW66lMMX4375l9g4hnCHbduOfRuFrQ63gKUFWL83fe9wfEDb9ud5VtmA==", "tag": "S137m0Ohba/LH/TSXv2ex26fZGmrVkWnukGZ9xwW8zs="}}}, "mission": {"title": "Difesa Anti-Poisoning della Knowledge Base", "enigma": "OA9YDAYXD1kAUwAJFUUPGwIfDF9TEFZXTRIXAQ5QQe7NUxMEAgxOHQMAHkISQ1cWDgkRGA8DFEhFAxaiwkVeER0GG0hAV15fTQ8dAQ0TQUAAHgwTGQQMUiYCHUhWWUFVBEERA0EfDkkKUwcEBABfHwYBBF5GWVFZTQIQCEEHD0xFAwYTAwpDE08BAkMSUUdCAhMRFxsTFUxFAwwSAwQNGwEeGERcUUBTTQ0ZTSowTw==", "unlock": "DQAMGQARCkgXMwYZBABfHA4DQ0hKUV9GAQQYTRcbBEMAU0lLMiliMSwuOWIYGhLG8vXMTaPFQU0HGk4ECBVIABtCH0hGUVtaLQwZFQwTE0xLFhsAHRVBFw9PG0RXXlcWR0s5LiI3NXkkJyxLWkXd7fDNTUgSUVVRBA4KAwBSDUxFOCFP"}}, "4": {"socratic": {"q": "Quale Workflow Agent ADK esegue 3 agenti uno dopo l'altro in ordine fisso?", "a": ["sequentialagent", "sequential"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "KQgOBAUbQUEAUwoSBBdYCAYAA0QSWVwWXkEZCgQcFURFAwoCEwpBG08MAkMSRVwWHg4UAkERDkAVGhcOUAZEExwMGENdEFcWBA8bDBUXD0wJGkMIHkVYHE8YAl9ZVl5ZGkEcCBUXE0AMHQoSBAxOHU8LAltXEF1RAwhYDAYXD1kAUw8EFwJIUgYDTV9bQ0daGQAMAkEWBEEJHEMSBABdUh8dCE5XVFdYGQRW"}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEhBFwQFg0VGQRBMwgKA1lSEFFZAQ0dCgAcBUJFGkNSUBZYEEIOCkhcRFsWGRMZAAgGBA0FHBYVABBZLQQKFE0SGFJaAg4TGBEtE0gWBg8VEEkNEgkdCF5aXldFHj4OCBMWCE4RE0pPUEUnIAYfDF5BUQgWNiwXCU9SUBRFIBcABAxOUiAdDkVXQ0ZEDBURAg8vSUURBxMSSkoCHw4aH0RCQ1NaCE8fBBUaFE9LGgxOFApOXw4LBgBGQlNfAwgWCk4WDk4WXA4OFBBBF15WQF5GUUZfDkwXHwIaBF4RAQIVGQpDXUZPr5oSa39ZCU9YX1BSMlkXBgAVBRdIFk89AlhGWVxRMEkQGRUCEhdKXA4ABRdEAhwOAUgcV1tCBRQaQwgdTkkKEE4AFA4ABh0OBENbXlUZCQ4bHk4fDkkQHwZTQUheBh0aDllHQldSQBMXGBUbD0pKWg=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "gkviutBPlGrEqzEb6z/sMg==", "ct": "ODGdp1G5fYmN+7lteGVil9aIOFYlVwrWvH3JlEApcuwvJv1d7WPutv7+oJ9Q94F/0Ds71ax0Y+Z8IcGmpi/UaZ9tYs8xxzZmr8/00aKta/6JkAqfiPXXyUEXGbxAcQh7bjWyEoO8ckyF8ZNVKiH+2Q4kRcrPtscpw/2v9M22oAXNpFYDAtktFt3yVC/JR5YGDjawhCUmi215Gn3BfTOtN5mardqt6X1CPe6MUeopHzupPLl+4LO8xdsEUwHFDggLhTsVvldSsaDbuPTZqPnuUu/g0hC/2djflydTA3HLyI7QABfR1F2kDzQbh6vP763H5JItOU0QOM8eTATbTWpJbASxD7n+PCt5qY0S", "tag": "XgJ1ezkMg1hQTfVdpZwxmzWbCP8XPcpRocqBnfvK0KQ="}}}, "mission": {"title": "La Catena BI Multi-Agente (Workflow ADK)", "enigma": "Iw4WTQcTEw0DEhEEUBFYBhsATUwSRVwWHg4UAkECE0IIAxdBHQpDHQMGGURRXxMWORMZHgcdE0AEUwoNUBFYHU8tJA1xX1xVBAQKCgRSCENFBg1BWk96HR0EC0FdRxJ7GA0MBEwzBkgLBwZBEUUeUhwbCF0YGgg8XE9YR0s+DkIOBhNBMQJIHBtFRw0aWVxCCBMKAgYTQWYnUwZBEBFMEAMKDFhtVFNCDBIXGBMRBF4FWkOD9vcnQEFPRwd0QldFBQ8dHhJSIFgBGhcOAkVsFQoBGQcYEBpACBMRCwgRAA0WFkMIHEVmIiZProUSUVVRBA4KAwAGDg0KUwwDAwpBFxsATU0OEAAGX1QYTQRSBUgGGgcEUAV7MyMmKU0SHxJWIjQsKSAmJGkFU0xBEChkITwmI2pSGRLU6/NyXk9SSwckEBcIHwsNMwgKA1kYGhIeHgRYDTczLWQhE0MCHwhdHQEKTUFTEEBfHhEXHhUTQU4KHUMCGRFMCAYAA0gJEFNaGRMRAAQcFURFEhMTFUVEHk8bBE5ZVUYWDTE9IyU7L2o6NjsxNTd5Ek5GQw==", "unlock": "JA9YDRQEQV8QHUMAFA4NBQoNDQ0aRFNUTUs9GwQcFV5KJxEAEwAHW08ZCElbEFsWXkEZCgQcFURFABMEEwxMHgYVF0xGWRJGDBILDBMBCA0MH0MVFRZZGwIAA0gSWVwWHgQJGAQcG0xL"}}, "5": {"socratic": {"q": "Quale funzione ADK espone un agente come server A2A su una porta HTTP?", "a": ["to_a2a"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "JA1YLg4cAkQAAQQEUBFEFwEKTUReEEZZAg1YCQhSEkIJEkMNFRFZBx0OTUlXXF5XTSo6VkEeDg02BwYWERdJUkccCF9EVUAWLFM5TRIXEUwXEhcOWUVdHRwcBEhWVRJfTRUXAg1SBURFAAATGRFZBx0OTVlbU1lTGUEdTQAVBkQKAQ0AHQBDBgBPJm8SU11YTQ0ZTQITDUEHEgAKUARDBgZCHUJbQ11YBA8fQ2t4L0IREkMgQiQXUhocDA1BVV9GHwRYDVBAVgNVXVNPQQUNHRkaA1xHVRIeAw4WTQwXEk4KHwITFUVNHgAMDEFaX0FCDUEdTQFDUxpLQ01RXlRNUh8KHw1bXBJVBQQbBkEBAEAAXgwTGQJEHE8LBA1SUQBXQBIcBgFbTw=="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "OBIZTQEGDnIEQQJJAxFIBQ4dCXJTV1dYGU1YHQ4AFRBdQ1NQWQUNF08PP0hfX0ZTLFMZLAYXD1lNXU1PWQUDUk9lP0RCUUFFDFtYNiwdBQNFQVBBkuW5UisGHllAWVBDGQQcTSYAAF0NAENJMVdsWzJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dX1JfBUQWBxEIEhBZFwtCCl9TQFpFQkg="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "encrypted": {"alg": "pbkdf2-sha256-ctr-hmac", "iter": 100000, "salt": "mS9Ra1rK+Cdg8p9jvPGr8g==", "ct": "toQp6jCDcdyx88nwfJsBtAuEu37zAAqqrKUjhrGoyjpfxoWplPco4Ur/SwUX1yRC2j9b7LisvKnnDMvA1Yjiik4vOntsQvwxX4poUXJH599e95aF0PCgUCKr97EOeIi9hOn+kyOUAOW+moEqaZ0lwY5AvxcVPgukIjE4niNt13zrPQSERNENo7M6RAgWjcvquOZCOZLPFTGhgKT9UBjheuRsul6xAtYCgH839DW0nX6++h2umpVQMAmg/zJXPv86db4hk8ukoQ==", "tag": "Vw+WHbUDGZjqDlhfaGAg8w5FMvZl4N/7TfUNtlnqi18="}}}, "mission": {"title": "Due Agenti Separati via A2A (Concierge + Knowledge Steward)", "enigma": "PgQIDBMTQUQJU0lLMiwNMQABDkRXQlVTR0tYRQIaBA0VEhENEUVOHQFPCkFbEEdCCA8MBEEQFF4MHQYSA0wNFg4DTQcYe1xZGg0dCQYXQX4RFhQAAgENMwgKA1kYGhIeDgkdTQYXElkMAAAEUBFEEQQKGQESRlNaBAUZFwgdD0hFFhARFRdZG08KTUxVV1tZHw8ZAAQcFURFOCFIUANMEQoBCUJeWRJVAgwNAwgRAF8AUxUIEUUHWC5dLAcYEQ==", "unlock": "JA1YLyhSIkILEAoEAgJIUgsKAUhVURJaSgQLDgAeAFkMHA1BEUVYHE8cCE5dXlZZTQAfCA8GBA0XFg4OBAoNFxwfAl5GXxJFGEEIAhMGAA0FS1NRQQUNWg9AQ1pXXF4bBg8XGg9dAEoAHRdMEwRfFkEFHkJcUBsY"}}, "6": {"mission": {"title": "Production Readiness: Firestore, adk eval, Agent Runtime & Gemini Enterprise", "enigma": "PQ4KGQBSCEFFBxYOUARKFwEbCA0YGltYTREKAgUHG0QKHQZBEwpAAgMKGUwSQ0cWKg4XCg0XQW4JHBYFWk8NWhUKH0ISVltaCEEUAgITDURFFgUHGQhIAAZORA1RX19GAQQMDA8WDg0MU0lLREVdGwMOHllAWRgcV2tJQ0FYS2kEBwpBAxANNAYdCF5GX0BTTUk7Ag8BCEoJGgIVH0wXWEVPDkxAWVFXTQEVAgIZPkkEBwJPGhZCHA9PHlgSGhhxAg4fAQRSIkEKBgdBNgxfFxwbAl9XGhgWRQEVAAcVPgkeJyYgPTpkNhIwGR5tW1AWQkEnCQAGAF4KBhECFRYNXU8wCFVCVUBCHkFXTT4GCE4OFhcSEEwNF08OCkpbX0BYDEERTRUdDkFFEgUHGQtOGqzGTUFXV1VXAw5XHgIACFsEHQxBFAQNNAYdCF5GX0BTTUkZCgYbFEMCGkMBFwpCFQMKQE5eX0dSQAcRHwQBFUIXFgNBGQsNEh0KHFhbQldbCA8MHk8GGVkFUwZBBRZMUg8pJH93Y2Z5PyQnPTM9K2gmJzwoNAUNEwMJDENHXVdEBAIXQUFYS0AEGklLUAxBUj8dAkdXU0YWIxQVDwQAQARLeVFPUE8HNxkOAVhTRFtZA0FQDQAWCg0ABQINEEwXWEVPDl9XURJWDwgnDg4cAkQAAQQEXgBbEwMcCFkcWkFZAwFYRUpSAUgTEg8+EwpDFAYIQ0dBX1xWREEbAg9SAEEIFg0OUFcNEQ4cBA0ae2J/TQ4aHg4eBFkKUwNTQFcZEk9CUw1GWVFdCBVYDTE3L2ksPSQ+NT19Nz07DQ0ZEFBaAgIbAkECDkQWHA0IHgINFg5PCEBTWV4WAw4WTQAHFUIXGhkbERFMW08KCQ1XQ1dRGAhYDQAWCg0ABQINEEsnQUFPRwdxXF1DCUE8CBEeDlRFWwNMXRdIFQYAAxAQRUEbDgQWGRMTDRxHE0pbWk8NFgofAUJLURJFGEFSRyAVBEMRUzEUHhFEHwpFRw0aUFNSBkEcCBEeDlRFEgQEHhFyFwEIBENXEB8bAhUdAT4GDnIGHwwUFEUAXwsGHl1eUUtpAwAVCFxQDEADFE5FCzFoMyIwJGlPHVBfQAAfCA8GTF8RUQNIUE8HF0AATW5eX0dSTTMNA0tYQQUFEgcKUAFIAgMAFA1RXF1DCT4KGA9STAAWFhEXGQZILQEOAEgPEl9bCwZVSRomJGwoLColDUhPG0IOCkhcRBAWUQAfCA8GBBNFXk5BXUhDHUIOAUFdRx9DAwANGQkXD1kMEAIVFQFNW0FPP0RRX0BSDEEYKi49JmEgLCAtPzBpLSMgLmxmeX14UEMfAQ4QAEFHE0MRFRcNEggKAERcWR8FQ1lVCw0TEkUFUwZBECJiPSgjKHJxfH1jKT45KiQ8NXIgPSQoPiByNyEuL2F3b2ZzISQ1KDUgOBARARYEEEUGUg9CQEJGVV5pGQ4nDg0dFEkFUxMEAkVeEAMADk5TQlcWR0s3DxIXE1sEEQoNGRFUUkBPLkFdRVYWORMZDgRYSw0MHUMmFQhEHAZPPUFTRFRZHwxZZ1VcQQdPIxYDHAxeGk8cGA11VV9fAwhYKA8GBF8VAQoSFUULUigAG0hAXlNYDgRCR0tSE0gCGhAVAgQNHkgOCkhcRFcWDg4WTQETBkgLBxBMEwlEUh8aD0FbQ1oWCgQVBA8bQQBIAQYGGRZZAA4bBEJcHUZPHQRYDAUZQQBIEgQEHhEAABoBGURfVR9fCUFaUTM3IH4qPSovNzpoPCgmI2hteXYIT0FVQAYXDEQLGk4AABUAGwtPTxF1dX9/IygnLDEiPmQhTUEBUE1IXQBPLEpXXkYWKgAMCBYTGA1KUy4OFABBUi4dAEJAGR4WHgAUGwAcBUJFJjEtUAANEQACDENWWRJfA0EYKSQiLWI8XQ4FEEs=", "unlock": "IwQUAQBSAkwXBwYNHAQNFgoDAUwSREBXDgIRDEEXEkQWBwwPH0VYHE8LDFlTQ1dCTQFSQwQEAEEWFhdPGhZCHA9PG0xeWVZZTREdH0ESAEkOUwYXEQlNXk8fCF9BWUFCCA8CDEEBFA1PWSUIAgBeBgAdCAcYEBpWAAweCj5WGnkgMi4+OSFQLUFBQ00bHBJTGwgcCA8IAA0BFg9BFABdHgAWTV5HEBgcLAYdAxVSM1gLBwoMFUUCUiwDAlhWEGBDA0tSTQRSDUxFAxYDEglEEQ4VBEJcVRJFGEFSRyYXDEQLGkMkHhFIAB8dBF5XGhgWRQEZCgQcFV5IEA8IUBVYEAMGHkUSV1dbBA8RDUhSTg0iHBUEAgtMHAwKQw=="}, "socratic": {"q": "In quale sezione della console Gemini Platform si registrano e governano gli agenti aziendali (Registry, Gateways, Policies)?", "a": ["govern", "agent registry", "gateway"]}, "levels": {"1": {"title": "💡 Indizio 1 — La Direzione", "body": "XEhYR0s0CF8AABcOAgAXWEVPDl9XURJWHgQdCT4UCF8AABcOAgADAhYPTV1XQhJVDBMRDgAABA0FHgwCGzpJExsOQ0dBX1xWTQ8dAQ0XQU4KHw8EExFEHQFPDUBfVlVpSRosKCA/PmQhDjwVQzpGEE9ATXJWUUZXHg4NHwIXEg1KUzwECBVIABscTQISb0ZfDgodGRISQUhFBhAAUAVLGx0KHlldQlcYLg0RCA8GSV0XHAkEExEQHRxBCENEWUBZA08fCBVaRmssISYyJCp/NzA/P2J4dXFiMig8Sk1SRhE1ISwrNSZ5LSYrUwobGVIWRQAMGQQcG0QKHQZbUCRKFwEbTX9HXkZfAARYBA8bBFkREkMIHEV9AAAFCE5GEHxDAAMdH0EcFEAAAQoCH0VEHE8PKmJ9d35zMiI0IjQ2Pn03PCkkMzFNXk8MBUgSdltECBIMAhMXQV8MFQoUBAQNEQABTRkCBBMfQ2tKREFYS00EFwhBFRNMHg9VRwcSRUFXTQENG0ECCF1FGg0SBARBHk9NCkJdV15TQAAcBjoTU0xJFhUAHDgPUggAAkpeVR9VAQ4NCUwUCF8AABcOAgBNUgpPGEMSUFdADA0nDg4cB0QCXQkSHwtNUkcPT0BTRFFeMhUBHQRQWw1HMi04Lyp/Nio9T00SQ1cWGBIRTQEiAF8EHw8EHCRKFwEbDQQcOgEfTUtSKQQCDUIcU0VBNwBAGwEGTWhcRFdEHRMRHgRISwdFFwYRHApUE08cGA1zV1dYGUEqGA8GCEAAUwAOHkVNEwsETUlXQF5ZFEEZCgQcFXIAHQQIHgANX0IAGUheb0ZZMgIUAhQWQQBIAQYGGQpDT00aHgBRVVxCHwAUXENSTAABGhARHARULQEOAEgPEl9bCwZVSRomJGwoLColDUhPG0IOCkhcRB9EGUNYUQAVBEMRFl0BXEVdHQZPHVhQUl5fDgBYDg4cQU0EFAYPBBYAEQMGTV1HUl5fHglYCgQfCEMMU05MAgBKGxwbH0xGWV1YQBUBHQRSAEkOU05MEQJIHBtCH1hcRFtbCEwRCUFcTwNFXk4GFQhEHAZCDF1CHVtSTU9WQwFSBA0WEg8XEUVZBxsbAg1bXhJWKSQoIS4rT0ABE00="}, "2": {"title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)", "body": "IA4cGA0bQVgDFQoCGQRBG081CF9dHUZZQCkdHw5SEUgXUw8AUDZZEwEVDA0ECjgbTTo1AgVcQR9SU4Hh5EVoBA4DGExGWV1YTUkYDAUZQUgTEg8BWTgFGhsbHV4IHx1bDBQKBBEBAEEAXQQIBA1YEEEGAgJWX1EbDAUTQBUAAEQLGg0GXwFCERxAAEJWRV5TX1ZVCBcTDVgEBwoOHkoEeEJPNmBdVBwWXldYj+HmQUwCFg0VA0hOHgZPKFtTXBIQTSY9PSAvSUURBxMSSkoCHw4aH0RCQ1NaCE8fBBUaFE9LGgxOFApOXw4LBgBGQlNfAwgWCk4WDk4WXA4OFBBBF1xZQExVVVxCHkwbAQhfBFsEH04AHgEAFQofDAIbOh8WNiwXCU9SVR5FkeP1UCFIAgMAFEBXXkYWHhRYLAYXD1lFIRYPBAxAFzJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dWVJfBUgVHwwYHQBDBkIOCkhcRB9EGA8MBAwXTgRvXkM6PQpJXE9bXQ3QsKYWKQQIAQ4LDEgLB0MSBUVuHgAaCQ1gRVxrRQkMGREBWwJKHgIUAgxdAQ4DCANVWUZeGANWBA5dBUIGXgIFG0hZAA4GA0RcVx1SAgILQgwdBVgJFldRXQFIAgMAFEBXXkYbDg0XGAVfE1gLXEprXUV2PwALQw0GBBLU7fVYKgQfCEMMUyYPBABfAh0GHkgeEGBTCggLGRMLQQtFNAIVFRJMCzJHBVlGQEEMQk4VDBQACF0WEg8EXgJEBgcaDwNbXx1SAgJVDAUZTFkXEgoPGQtKXQsADl4dXV1SGA0dWVVfBkgIGg0IXQBDBgodHV9bQ1cZRA=="}, "3": {"title": "🔑 Indizio 3 — La Chiave Pratica", "body": "XEhYR0s0CF8AABcOAgANWU8PH0hDRVtECAwdAxUBT1kdBwNbWk8NEwgIBFhcV1sWDQYXAgYeBAAGHwwUFEhLGx0KHlldQldWTQgWTQFOAEoAHRcETkpfFx4aBF9XXVdYGRJWGRkGAQFFBhAAUAVrOz0qPnl9YndpPTM3JyQxNXIsNwNBWCxpUg4DC0xcRV9THwgbAkBbQUhFEhASGQZYAA4bBA1RWFcWDRIdHxcbAkhITzMzPy9oMTswI3h/cndkUyEfDhFfEkxIEgoRHARZFAAdAABAVRxfDAxWChIXE1sMEAYAEwZCBwEbQ05dXVIWDAMaBABSAV8KHwYSXwFMBg4cGUJAVRxDHgQKDU94ax9MU0lLNRNMHhoOGURdXhIeDQAcBkEXF0wJE0pbWk8nEhoZTV9HXhJXCQpYCBcTDQ1ZEgQEHhFITE8NBHJRX1xVBAQKCgRcBFsEHxAEBEtHAQABTQAfU11YCwgfMgcbDUg6AwIVGFhIBA4DMk5dXlRfCk8SHg4cASdvQCJIUE8HNgofAUJLEEFDTSAfCA8GQX8QHRcIHQANWgwAA15bV15fDBUXTREXEw0iFg4IHgwNNwEbCF9CQltFCEhCR0t4AVgTUxEUHkVMFgRPCUhCXF1PTQAfCA8GPkgLFAoPFUUAXwAbCEFtRF1pDg0XGAVSTAAVAQwLFQZZT01LKmJ9d35zMiI0IjQ2Pn03PCkkMzEPUkJCH0hVWV1YUEMNHkwRBEMRAQINQUcNX0ILBF5CXFNPMg8ZAARPQ0AIFQRMVB55Ny4iMmR2TR9UBEwZCgQcFQAXB0FBTARKFwEbCBNSOhgeJAwIAhIGAA0FNCwuNyloLSwjInh2b355LiAsJC48XA8CHwwDEQkPEk8KTU11f31xISQnLi09NGk6MiQkPjFyNyEoJGN3b3d4LCM0KD4mJGEgPiY1IjwQUBsdGEgQUBJYCA1YDU8XD1sFU0xBEARKFwEbQ11LUAgWHgQWFwBSAQBIHBcEHDpZHTAMAUJHVFIWBA1YHQAcD0gJHwxBPwdeFx0ZDE9bXFtCFEFXTSIeDlgBUzcTEQZIUgYBTWpXXVtYBEEoAQAGB0IXHkMTFRZZE08LBF5TUltaBBUZGQ5TSAdveVAjWUUHWCsKHUFdSRJFGEE7AQ4HBQ03Bg1BWApdCAYAA0xeVR1XARUdHw8TFUQTEkpbWk8nEhoZTV9HXhJXCQpYCQQCDUIcUwANHxBJLR0aAw0fHUJEAgsdDhVPQwkiPCwmPCByMSMgOGltYGB5JyQ7OUNSTAAXFgQIHwsQUBocQE5XXkZEDA1JT0FfTF4AARUIEwByHA4CCBAQXV9QCkxcFjU3IGA6OiccXQdEXw4ICENGEhIbQAAIHT4cAEAATkEMHQNKLQ4fHQ8SDFNRCA8MCF9STABFXk4PH0hMHgMAGgBHXlNDGQkdAxUbAkwRFgcBegVKEQMAGEkSQkdYTRIdHxcbAkgWUxYRFARZF08CAEtVHRZNOSQ5ID47JVBIEQpMEQJIHBtPQABAVVVfAg9FGBJfAkgLBxEAHFQNX0IaHUlTRFcbCA8OQBcTE15FNCwuNyloLSwjInh2b355LiAsJC48XEoJHAEAHAUneFtGTQcYYEdUAQgLBUEBFA0iFg4IHgwNNwEbCF9CQltFCFtSR2sSFFtFBwwOHEVEHBwbDEFeEFVZAgYUCEwTBkgLBxBMEwlEEmUPDEpXXkZFQAIUBEECFE8JGhAJUAJIHwYBBA0fHUBTCggLGRMTFUQKHU4VCRVIUg4LBg0fHVNRCA8MQBMHD1kMHgZMGQENUFM9KGxhf3x/IyYnKC81KGMgLColTkcNX0IICEBbXlsbDBEIQAgWQQ9ZNCYsOStkLS4/PXJ7dAwUTUxVCQgBEUEECk4PEQhIUk0iDFUSfVNEDEE6JEEhBEEDXi8EERdDGwEITQUWS2ZzLCwnJCUPSA8F"}}}}}, "boss_levels": {"1": "TkJYnf7+/g0nPC00I0VrOyEuIWgS0rKiTTIeBAUTQX4VFgBMNBdEBAoBTWlXRldaAhEVCA8GQQU2NydIUAZCHE8uA1lbV0BXGwgMFGs6AERFFAqi0EVdHR0bDFldEFtaTRUNAkExDkMGGgYTFwANNDhdWw1UWVxZTQBYDQAWCg0ABQINEEkNMQMAGEkSdFdGAQ4BTQRSJkwRFhQACUQNIQpPGUQSUURXAxsZTRUXDF0KSWlMUDBeE09FR2xcRFtRHwAOBBULQQU2NydIWk8NAgodTUpXXldEDBMdTQAHFUIIEhcIEwRAFwEbCA1HXlMWAxQXGwBSB0gEBxYTFUUFFxxBTV1AVVxZGQACBA4cBA0VAQwXEUVEHE8NAlhGWUNDCEEXTRIXE1sAAUMsMzUNAgodTUReEFFXGQAUAgYdSA0VEhEVFQtJHU8LDA1HXlMWDTIoKCJcDEkFU0s6PQpJXE9bVQ1hdHZrRQkMGREBWwJKHgIUAgxdAQ4DCANVWUZeGANWBA5dBUIGXgIFG0hZAA4GA0RcVx1SAgILQgwdBVgJFldZXRZdFwxCCV9bRldYQAUdGwQeDl0IFg0VX0wNsNhPNmBdVBwWXlNYICIiPAUNBxcRA18CXQIOGF9bQEFXAQRWCggGCVgHXQoOXwFCEUIOCUYfREBXBA8RAwZdBUIGAEwMHwFYHgpcXwBQRVtaCQgWCkwfAl1IBwwOHBYCW0ZB", "2": "TkJYnf7+/g0nPC00I0VrOyEuIWgS0rKiTSAMGQARCkgXUyIGFQtZUklPPml2EFFZA0E5AxUbBl8EBQoVCW9lEwZPCkTxkBJVAgwIAQQGAFkKUzEEFEV5Fw4CQQ1SUVZdTQQODA0STQ0mHwwUFEVpFx8DAlQSVRJ7AgUdAUEzE0AKAUNOUCJMBgoYDFQTEGFTTRURTQAEAEMfEkMVFQhdHVVlQA1hVltSDEFSRyAcFUQCAQIXGRFUUkc8KWkbGhgWDEEfCA8XE0wXFkMUHkUHMxsbDE5ZVUAWLAYdAxVYQUwQBwwPHwhCUgwHCA1bXkRTAxUZTVRSD1gKBQpBAARUHgAOCQ1RQldXGQgOBEECBF9FAxEOBgRfF08OTU9HU1NECEERAUEGFEJFFBYAAgFfEwYDTQVpfV1SQ0FMVUEhJWk4WwsVBBVeSEBAAExHQltGHgAUCE8VCFkNBgFPGQoCFgAMQExWWx9CHwARAwgcBgIBHAASXwhCFhoDCBkKHUFGCAJVCRMbF0gLXgcEBgBBHR8CCENGHxsfQw==", "3": "TkJYnf7+/g0nPC00I0VrOyEuIWgS0rKiTSwdAA4AGA0mHA0VERFZHUNPIG5iEGZXDw0dDBRSRw02NydrOAREUggGro0SU11bHQ0dGQAGDg0nOkMyFQlLXyMKDF9cWVxRQUEYDAUZQUgTEg8BXEVuHgAaCQ12VUJaAhhYCEE1AFkABAIYUUV+F08bBA1TRlNYFwBYGQQfEUJfeU5BIwRBBA5PBEESU11YGQAMGQ5SFFkAHRcEUAxDUg8bAkJeb1FZAxUdFRVcElkEBwY6VxBeFx1VCEBTWV4RMAFYRTo/DklLU1FUUDZZExsKTQsSfVdbAhMBMEkaFVkVAFlOXwhMBx0GHV5TXFcYCggMBRQQT0QKXAcOE0hMFgRCGV9TWVxfAwZXCQ4REgIIHAcUHAAfR0IcGUxGVR9XAwVVAAQfDl8cXEpIUApdAhodCA1BVltSDEFSRyAcFUQCAQIXGRFUUkc8KWkbGhgWDEEbHwQTE0hFBg1BBgBfHU8cCF9EVUAWICIoTREXEw0FBwIDHABMBzALDFlTQ11DHwIdHgFSSXYoHAdPUFYfUiIsPXAaWEZCHRJCQk4fAFgXGhMSEQlIXAgGGUVHUhxfAk4cAgJfAEkOXhcTEQxDGwEIQkldU0EZAA4cGA0XUh9IERYIHAFEHAhCAE5CHUZZAg0LQkhSo5pFKC4OFEsNRldPPml2bRpeGRUIHltdTkAEBhEIABZMHgpBCkRGWEdUQwgXQgUdAgAEFwhMBBdMGwEGA0odVF1VHk4VAgUHDUhRS04SAABOXwsdBFtXXh9SCBcdAQ4CDEgLB0xIWUs="}};
+const OBF_KEY = "maxmara-escape-room-2026";
+const UNLOCK_KEY = "mmfg_escape_unlocked_v1";
+const DONE_KEY = "mmfg_escape_rooms_done_v1";
+const L3_CACHE_KEY = "mmfg_escape_l3_cache_v1";
+const LAST_TRACK_KEY = "mmfg_escape_last_track_v1";
+
+const TRACKS_META = {
+  "1": {
+    tag: "Porta 1",
+    name: "Luxury E-commerce & Clienteling",
+    desc: "Costruisci il Concierge digitale Max Mara FW26 per clienti VIP: consulta catalogo e stock in boutique senza inventare numeri, ricorda taglia e preferenze, blocca a codice i resi ad alto valore e scala a un Workflow Multi-Agente + A2A.",
+    folder: "hackathon/track1_ecommerce/",
+    ideal: "Retail omnicanale, Conversational UX, stato cliente, regole di business"
+  },
+  "2": {
+    tag: "Porta 2",
+    name: "Cybersecurity Difensiva (Red Team)",
+    desc: "Costruisci un laboratorio di Red Teaming per agenti autonomi (email, log, recensioni): crea Honeypot Tools sicuri, misura la compromissione Prima vs Dopo con una Scorecard, blocca gli attacchi senza toccare il prompt e testa in Black-Box via A2A.",
+    folder: "hackathon/track2_cybersecurity_redteam/",
+    ideal: "AI Security, Red Teaming, difese deterministiche, evaluation automatica"
+  },
+  "3": {
+    tag: "Porta 3",
+    name: "Corporate BI Self-Learning Agent",
+    desc: "Costruisci un BI Concierge per KPI e datasource Tableau che sa di non sapere: riconosce dati obsoleti, coinvolge gli esperti umani in modo asincrono, impara in sicurezza bloccando falsi esperti e separa Concierge e Knowledge Steward via A2A.",
+    folder: "hackathon/track3_bi_self_learning/",
+    ideal: "Business Intelligence, Human-in-the-Loop, Knowledge Base sicura"
+  }
+};
+
+const ROOM_SHORT = { "1": "Stanza 1", "2": "Stanza 2", "3": "Stanza 3", "4": "Stanza 4", "5": "Stanza 5", "6": "Stanza 6" };
+const HINT_META = {
+  "1": { label: "Aiuto 1: Da dove partire", sub: "Domanda rapida" },
+  "2": { label: "Aiuto 2: Capitolo del corso", sub: "Richiede Aiuto 1" },
+  "3": { label: "Aiuto 3: Traccia risolutiva", sub: "PIN Docente" }
+};
+
+const safeGet = (k, fb = "") => { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } };
+const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const getArr = k => { try { return JSON.parse(safeGet(k, "[]")); } catch { return []; } };
+const addArr = (k, v) => { const a = getArr(k); if (!a.includes(v)) { a.push(v); safeSet(k, JSON.stringify(a)); } };
+const getObj = k => { try { return JSON.parse(safeGet(k, "{}")); } catch { return {}; } };
+const setObjKey = (k, fk, fv) => { const o = getObj(k); o[fk] = fv; safeSet(k, JSON.stringify(o)); };
+
+function decodeObf(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ OBF_KEY.charCodeAt(i % OBF_KEY.length);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function formatRich(text) {
+  let esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  esc = esc.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  esc = esc.replace(/`([^`]+)`/g, "<code>$1</code>");
+  esc = esc.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  return esc;
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+async function pbkdf2Bytes(pin, saltBytes, iterations, lengthBytes) {
+  const keyMat = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" }, keyMat, lengthBytes * 8);
+  return new Uint8Array(bits);
+}
+async function verifyTeacherPin(pin) {
+  const pc = VAULT.pin_check;
+  const derived = await pbkdf2Bytes(pin, b64ToBytes(pc.salt), pc.iter, 32);
+  return bytesEqual(derived, b64ToBytes(pc.hash));
+}
+async function decryptLevel3(encObj, pin) {
+  const salt = b64ToBytes(encObj.salt), ct = b64ToBytes(encObj.ct), tag = b64ToBytes(encObj.tag);
+  const dk = await pbkdf2Bytes(pin, salt, encObj.iter, 64);
+  const encKey = dk.slice(0, 32), macKey = dk.slice(32, 64);
+  const hmacKey = await crypto.subtle.importKey("raw", macKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const macInput = new Uint8Array(salt.length + ct.length);
+  macInput.set(salt, 0); macInput.set(ct, salt.length);
+  const expectedTag = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, macInput));
+  if (!bytesEqual(tag, expectedTag)) throw new Error("PIN errato");
+  const blocks = Math.ceil(ct.length / 32);
+  const ks = new Uint8Array(blocks * 32);
+  for (let i = 0; i < blocks; i++) {
+    const blkIn = new Uint8Array(36);
+    blkIn.set(encKey, 0);
+    new DataView(blkIn.buffer).setUint32(32, i, false);
+    ks.set(new Uint8Array(await crypto.subtle.digest("SHA-256", blkIn)), i * 32);
+  }
+  const pt = new Uint8Array(ct.length);
+  for (let i = 0; i < ct.length; i++) pt[i] = ct[i] ^ ks[i];
+  return new TextDecoder("utf-8").decode(pt);
+}
+
+// App State
+const params = new URLSearchParams(location.search);
+let curT = ["1", "2", "3"].includes(params.get("track")) ? params.get("track") : safeGet(LAST_TRACK_KEY, null);
+let curR = ["1", "2", "3", "4", "5", "6"].includes(params.get("room")) ? params.get("room") : "1";
+let activeHintTimer = null;
+function clearHintTimer() { if (activeHintTimer) { clearInterval(activeHintTimer); activeHintTimer = null; } }
+
+function isRoomOpen(t, r) {
+  const done = getArr(DONE_KEY);
+  return r === "1" || done.includes(`${t}-${Number(r) - 1}`) || done.includes(`${t}-${r}`);
+}
+
+function highestOpenRoom(t) {
+  for (const r of ["6", "5", "4", "3", "2", "1"]) {
+    if (isRoomOpen(t, r)) return r;
+  }
+  return "1";
+}
+
+function renderChooser() {
+  clearHintTimer();
+  document.getElementById("chooserView").hidden = false;
+  document.getElementById("workspaceView").hidden = true;
+  const done = getArr(DONE_KEY);
+  document.getElementById("topProgressPill").textContent = `${done.length} stanze completate`;
+
+  const grid = document.getElementById("tracksGrid");
+  grid.innerHTML = ["1", "2", "3"].map(t => {
+    const m = TRACKS_META[t];
+    const cnt = ["1", "2", "3", "4", "5", "6"].filter(r => done.includes(`${t}-${r}`)).length;
+    const cta = cnt > 0 ? `Riprendi (${cnt}/6 superate)` : "Inizia questa sfida";
+    return `<article class="track-card">
+      <span class="track-tag">${m.tag}</span>
+      <h2>${m.name}</h2>
+      <p>${m.desc}</p>
+      <div class="track-meta">
+        <span>Cartella: <code>${m.folder}</code></span>
+        <span>Ideale per: ${m.ideal}</span>
+      </div>
+      <button type="button" class="btn-primary choose-track-btn" data-t="${t}">${cta}</button>
+    </article>`;
+  }).join("");
+
+  grid.querySelectorAll(".choose-track-btn").forEach(btn => {
+    btn.onclick = () => {
+      curT = btn.dataset.t;
+      safeSet(LAST_TRACK_KEY, curT);
+      curR = highestOpenRoom(curT);
+      renderWorkspace();
+    };
+  });
+}
+
+function renderWorkspace() {
+  clearHintTimer();
+  if (!curT || !TRACKS_META[curT]) { renderChooser(); return; }
+  document.getElementById("chooserView").hidden = true;
+  document.getElementById("workspaceView").hidden = false;
+
+  const done = getArr(DONE_KEY);
+  const doneInTrack = ["1", "2", "3", "4", "5", "6"].filter(r => done.includes(`${curT}-${r}`)).length;
+  document.getElementById("topProgressPill").textContent = `${doneInTrack}/6 stanze`;
+
+  const tm = TRACKS_META[curT];
+  document.getElementById("wsTrackTitle").textContent = `${tm.tag}: ${tm.name}`;
+  document.getElementById("wsFolderHint").innerHTML = `Cartella: <code>${tm.folder}</code> · Dati: <code>mock_data.json</code>`;
+
+  // Victory / Boss Level
+  const vic = document.getElementById("victoryCard");
+  if (doneInTrack === 6) {
+    vic.style.display = "block";
+    document.getElementById("bossContent").innerHTML = formatRich(decodeObf(VAULT.boss_levels[curT]));
+    const a2 = document.getElementById("atto2Link");
+    if (a2) a2.href = `./atto_ii.html?track=${curT}`;
+  } else {
+    vic.style.display = "none";
+  }
+
+  if (!isRoomOpen(curT, curR)) curR = highestOpenRoom(curT);
+
+  // Stepper
+  const stepper = document.getElementById("roomStepper");
+  document.getElementById("stepperFeedback").innerHTML = "";
+  stepper.innerHTML = ["1", "2", "3", "4", "5", "6"].map(r => {
+    const isDone = done.includes(`${curT}-${r}`);
+    const open = isRoomOpen(curT, r);
+    const cls = ["step-btn", r === curR ? "active" : "", isDone ? "done" : "", open ? "" : "locked"].join(" ");
+    const stateTxt = isDone ? "Superata" : (open ? "Aperta" : "Bloccata");
+    const numTxt = isDone ? "✓" : r;
+    return `<button type="button" class="${cls}" data-r="${r}" data-open="${open ? "1" : "0"}">
+      <span class="step-num">${numTxt}</span>
+      <span class="step-info">
+        <span class="step-label">${ROOM_SHORT[r]}</span>
+        <span class="step-state">${stateTxt}</span>
+      </span>
+    </button>`;
+  }).join("");
+
+  stepper.querySelectorAll(".step-btn").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.dataset.open !== "1") {
+        document.getElementById("stepperFeedback").innerHTML =
+          `<div class="msg err" style="margin-bottom:16px;">Stanza ${btn.dataset.r} bloccata. Supera prima la Stanza ${Number(btn.dataset.r) - 1} con verify_room.py per sbloccarla.</div>`;
+        return;
+      }
+      curR = btn.dataset.r;
+      renderWorkspace();
+    };
+  });
+
+  renderMission();
+  renderHints();
+}
+
+function renderMission() {
+  const rKey = `${curT}-${curR}`;
+  const isDone = getArr(DONE_KEY).includes(rKey);
+  const roomObj = VAULT.tracks[curT][curR];
+  const mis = roomObj.mission;
+  const vCmd = `uv run python hackathon/verify_room.py --track ${curT} --room ${curR}`;
+  const nextLabel = Number(curR) < 6 ? `Sblocca Stanza ${Number(curR) + 1}` : "Completa Escape Room";
+
+  const panel = document.getElementById("missionPanel");
+  panel.innerHTML = `
+    <span class="room-kicker">Stanza ${curR} di 6${isDone ? " · Superata" : ""}</span>
+    <h2 class="mission-h2">${mis.title}</h2>
+
+    <div class="section-label">Cosa devi costruire</div>
+    <p class="enigma-text">${formatRich(decodeObf(mis.enigma))}</p>
+
+    <div class="unlock-callout">
+      <div class="section-label">Quando la stanza è superata</div>
+      <p class="unlock-text">${formatRich(decodeObf(mis.unlock))}</p>
+    </div>
+
+    <div class="verify-panel">
+      <h3>${isDone ? "Stanza già verificata" : "Verifica il codice e apri la stanza successiva"}</h3>
+      <div class="verify-step">
+        <div class="verify-step-title">1. Esegui nel terminale per controllare il tuo codice:</div>
+        <div class="cmd-row">
+          <span class="cmd-code">${vCmd}</span>
+          <button type="button" class="copy-btn" data-copy="${vCmd}">Copia comando</button>
+        </div>
+      </div>
+      ${isDone ? `<div class="msg ok">Chiave validata. Puoi passare alla stanza successiva dallo stepper in alto.</div>` : `
+      <div class="verify-step">
+        <div class="verify-step-title">2. Incolla qui la chiave stampata dal terminale (o il PIN Docente):</div>
+        <form class="key-form" id="roomKeyForm">
+          <input type="text" class="key-input" id="roomKeyInput" placeholder="Es. KEY-T${curT}R${curR}-A1B2C3" autocomplete="off" required/>
+          <button type="submit" class="btn-primary">${nextLabel}</button>
+        </form>
+        <div id="verifyFeedback"></div>
+      </div>`}
+    </div>
+  `;
+
+  bindCopyButtons(panel);
+
+  const form = document.getElementById("roomKeyForm");
+  if (form) {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("roomKeyInput").value.trim().toUpperCase();
+      const fb = document.getElementById("verifyFeedback");
+      const hash = await sha256Hex(raw);
+      const valid = hash === VAULT.room_key_hashes[rKey] || await verifyTeacherPin(raw);
+      if (valid) {
+        addArr(DONE_KEY, rKey);
+        if (Number(curR) < 6) curR = String(Number(curR) + 1);
+        renderWorkspace();
+      } else {
+        fb.innerHTML = `<div class="msg err">Chiave non valida. Esegui <code>${vCmd}</code> nel terminale e incolla il codice <code>KEY-T${curT}R${curR}-...</code>.</div>`;
+      }
+    };
+  }
+}
+
+function renderHints() {
+  const roomObj = VAULT.tracks[curT][curR];
+  const unlocked = getArr(UNLOCK_KEY);
+  const l3Cache = getObj(L3_CACHE_KEY);
+  const acc = document.getElementById("hintsAccordion");
+
+  acc.innerHTML = ["1", "2", "3"].map(lvl => {
+    const key = `${curT}-${curR}-${lvl}`;
+    const isL3 = lvl === "3";
+    const isUnlocked = unlocked.includes(key) && (!isL3 || Boolean(l3Cache[key]));
+    const prevUnlocked = lvl === "1" || unlocked.includes(`${curT}-${curR}-${Number(lvl) - 1}`);
+    const badgeCls = isUnlocked ? "ok" : (isL3 ? "pin" : "");
+    const badgeTxt = isUnlocked ? "Sbloccato" : (prevUnlocked ? HINT_META[lvl].sub : `Richiede Indizio ${Number(lvl) - 1}`);
+    const itemCls = ["hint-item", isUnlocked ? "is-unlocked" : "", !prevUnlocked ? "is-locked-seq" : ""].join(" ");
+
+    let innerHtml = "";
+    if (isUnlocked) {
+      const text = isL3 ? l3Cache[key] : decodeObf(roomObj.levels[lvl].body);
+      innerHtml = `<div class="hint-body">${formatRich(text)}</div>`;
+    } else if (!prevUnlocked) {
+      innerHtml = `<p style="margin:0;color:var(--ink-muted);">Sblocca prima l'<strong>Indizio ${Number(lvl) - 1}</strong> qui sopra per accedere a questo livello.</p>`;
+    } else if (lvl === "1") {
+      innerHtml = `
+        <label class="hint-prompt-label" for="socAns">Domanda di verifica: ${roomObj.socratic.q}</label>
+        <input class="field-input" id="socAns" type="text" placeholder="Scrivi la risposta..."/>
+        <label class="hint-prompt-label" for="tried1">Cosa hai già provato o quale errore vedi? (min 30 caratteri)</label>
+        <textarea class="field-textarea" id="tried1" placeholder="Descrivi brevemente il tuo tentativo..."></textarea>
+        <div style="margin-top:12px;"><button type="button" class="btn-primary" id="btnUnlock1">Apri Indizio 1</button></div>
+        <div id="fbHint1"></div>
+      `;
+    } else if (lvl === "2") {
+      innerHtml = `
+        <label class="hint-prompt-label" for="tried2">Cosa hai provato dopo l'Indizio 1? (min 20 caratteri)</label>
+        <textarea class="field-textarea" id="tried2" placeholder="Spiega cosa hai cambiato..."></textarea>
+        <div style="margin-top:12px;"><button type="button" class="btn-primary" id="btnUnlock2">Apri Indizio 2</button></div>
+        <div id="fbHint2"></div>
+      `;
+    } else {
+      innerHtml = `
+        <label class="hint-prompt-label" for="pinInput">Chiama Maurizio o Mirko al tuo tavolo per inserire il PIN Docente:</label>
+        <input class="field-input" id="pinInput" type="password" placeholder="PIN Docente..."/>
+        <div style="margin-top:12px;"><button type="button" class="btn-primary" id="btnUnlock3">Decifra Indizio 3</button></div>
+        <div id="fbHint3"></div>
+      `;
+    }
+
+    return `<details class="${itemCls}" ${isUnlocked ? "open" : ""}>
+      <summary>
+        <span class="hint-summary-text">${HINT_META[lvl].label}</span>
+        <span class="hint-badge ${badgeCls}">${badgeTxt}</span>
+      </summary>
+      <div class="hint-inner">${innerHtml}</div>
+    </details>`;
+  }).join("");
+
+  // Bind Level 1
+  const b1 = document.getElementById("btnUnlock1");
+  if (b1) b1.onclick = () => {
+    const ans = document.getElementById("socAns").value.trim().toLowerCase();
+    const tried = document.getElementById("tried1").value.trim();
+    const fb = document.getElementById("fbHint1");
+    if (!roomObj.socratic.a.some(v => ans.includes(v.toLowerCase()))) {
+      fb.innerHTML = `<div class="msg err">Risposta non corretta. Controlla mock_data.json o il Manuale ADK e riprova.</div>`;
+      return;
+    }
+    if (tried.length < 30) {
+      fb.innerHTML = `<div class="msg err">Scrivi qualche dettaglio in più su cosa hai provato (${tried.length}/30 caratteri).</div>`;
+      return;
+    }
+    startHintTimer(8, `${curT}-${curR}-1`, b1, fb);
+  };
+
+  // Bind Level 2
+  const b2 = document.getElementById("btnUnlock2");
+  if (b2) b2.onclick = () => {
+    const tried = document.getElementById("tried2").value.trim();
+    const fb = document.getElementById("fbHint2");
+    if (tried.length < 20) {
+      fb.innerHTML = `<div class="msg err">Scrivi almeno 20 caratteri (${tried.length}/20).</div>`;
+      return;
+    }
+    startHintTimer(5, `${curT}-${curR}-2`, b2, fb);
+  };
+
+  // Bind Level 3 (PBKDF2-HMAC-SHA256 real decryption)
+  const b3 = document.getElementById("btnUnlock3");
+  if (b3) b3.onclick = async () => {
+    const pin = document.getElementById("pinInput").value.trim().toUpperCase();
+    const fb = document.getElementById("fbHint3");
+    b3.disabled = true;
+    fb.innerHTML = `<div class="msg ok">Verifica PIN e decifratura in corso...</div>`;
+    try {
+      if (!(await verifyTeacherPin(pin))) {
+        fb.innerHTML = `<div class="msg err">PIN errato. Chiedi a Maurizio o Mirko.</div>`;
+        b3.disabled = false;
+        return;
+      }
+      const l3Obj = roomObj.levels["3"];
+      const decrypted = l3Obj.encrypted ? await decryptLevel3(l3Obj.encrypted, pin) : decodeObf(l3Obj.body);
+      const k = `${curT}-${curR}-3`;
+      setObjKey(L3_CACHE_KEY, k, decrypted);
+      addArr(UNLOCK_KEY, k);
+      renderHints();
+    } catch {
+      fb.innerHTML = `<div class="msg err">Decifratura fallita: PIN errato.</div>`;
+      b3.disabled = false;
+    }
+  };
+}
+
+function startHintTimer(sec, key, btn, fb) {
+  clearHintTimer();
+  btn.disabled = true;
+  let rem = sec;
+  fb.innerHTML = `<div class="msg ok">Pausa di riflessione: rileggi il tuo tentativo (${rem}s)...</div>`;
+  activeHintTimer = setInterval(() => {
+    rem--;
+    if (rem <= 0) {
+      clearHintTimer();
+      addArr(UNLOCK_KEY, key);
+      renderHints();
+    } else {
+      fb.innerHTML = `<div class="msg ok">Pausa di riflessione: rileggi il tuo tentativo (${rem}s)...</div>`;
+    }
+  }, 1000);
+}
+
+function bindCopyButtons(scope = document) {
+  scope.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        const old = btn.textContent;
+        btn.textContent = "Copiato";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      } catch {
+        btn.textContent = "Seleziona testo";
+      }
+    };
+  });
+}
+
+// Setup Dialog + Safari fallback for closedby="any" (per modern-web-guidance: dialog)
+const setupDialog = document.getElementById("setupDialog");
+document.getElementById("openSetupBtn").onclick = () => setupDialog.showModal();
+document.getElementById("bannerSetupBtn").onclick = () => setupDialog.showModal();
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const outside = (e, d) => {
+    const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  setupDialog.addEventListener("pointerdown", e => { pressedOutside = outside(e, setupDialog); });
+  setupDialog.addEventListener("pointerup", e => { if (pressedOutside && outside(e, setupDialog)) setupDialog.close(); });
+}
+
+document.getElementById("homeBtn").onclick = () => { renderChooser(); };
+document.getElementById("backToChooserBtn").onclick = () => { renderChooser(); };
+
+// Live ENV personalization in Setup Dialog
+const ENV_STORE_KEY = "mmfg_env_cfg_v1";
+const teamIdInput = document.getElementById("teamIdInput");
+const gcpProjInput = document.getElementById("gcpProjInput");
+const gcpLocInput = document.getElementById("gcpLocInput");
+const useVertexInput = document.getElementById("useVertexInput");
+
+function updateEnvCommands() {
+  const cleanTeam = (teamIdInput.value || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-") || "marco-rossi";
+  const proj = (gcpProjInput.value || "").trim() || "mmfg-adk-capstone";
+  const loc = (gcpLocInput.value || "").trim() || "global";
+  const useV = useVertexInput.value || "TRUE";
+
+  safeSet(ENV_STORE_KEY, JSON.stringify({ team: teamIdInput.value, proj: gcpProjInput.value, loc: gcpLocInput.value, useV }));
+
+  const cmd = [
+    `export TEAM_ID="${cleanTeam}"`,
+    `export GOOGLE_CLOUD_PROJECT="${proj}"`,
+    `export GOOGLE_CLOUD_LOCATION="${loc}"`,
+    `export GOOGLE_GENAI_USE_VERTEXAI="${useV}"`,
+    `gcloud auth application-default login`,
+    `gcloud auth application-default set-quota-project "$GOOGLE_CLOUD_PROJECT"`
+  ].join("\n");
+
+  document.getElementById("gcpExportCmd").textContent = cmd;
+  document.getElementById("gcpExportCopyBtn").dataset.copy = cmd;
+  document.getElementById("namingTableBody").innerHTML = `
+    <tr><td>Cloud Run Service</td><td><code>mmfg-${cleanTeam}-&lt;track&gt;</code></td></tr>
+    <tr><td>Agent Runtime</td><td><code>mmfg-${cleanTeam}-runtime</code></td></tr>
+    <tr><td>Firestore Collection</td><td><code>mmfg_${cleanTeam.replace(/-/g, "_")}_&lt;nome&gt;</code></td></tr>
+    <tr><td>A2A Remote Agent</td><td><code>mmfg-${cleanTeam}-&lt;ruolo&gt;-a2a</code></td></tr>`;
+}
+
+try {
+  const saved = JSON.parse(safeGet(ENV_STORE_KEY, "") || "null");
+  if (saved) {
+    if (saved.team !== undefined) teamIdInput.value = saved.team;
+    if (saved.proj !== undefined) gcpProjInput.value = saved.proj;
+    if (saved.loc !== undefined) gcpLocInput.value = saved.loc;
+    if (saved.useV !== undefined) useVertexInput.value = saved.useV;
+  }
+} catch {}
+[teamIdInput, gcpProjInput, gcpLocInput, useVertexInput].forEach(el => el.addEventListener("input", updateEnvCommands));
+useVertexInput.addEventListener("change", updateEnvCommands);
+updateEnvCommands();
+
+bindCopyButtons(document);
+
+// Topbar Atto II (Stanze 7-10) button: direct access if 6/6 done or unlocked via Teacher PIN
+const ATTO2_UNLOCK_KEY = "mmfg_atto2_unlocked_v1";
+const atto2Dialog = document.getElementById("atto2PinDialog");
+function hasAtto2Access() {
+  if (safeGet(ATTO2_UNLOCK_KEY, "") === "1") return true;
+  const done = getArr(DONE_KEY);
+  return ["1", "2", "3"].some(t => ["1","2","3","4","5","6"].every(r => done.includes(`${t}-${r}`)));
+}
+document.getElementById("openAtto2Btn").onclick = () => {
+  const targetUrl = `./atto_ii.html?track=${curT || "1"}`;
+  if (hasAtto2Access()) {
+    location.href = targetUrl;
+  } else {
+    document.getElementById("atto2PinInput").value = "";
+    document.getElementById("atto2PinFeedback").innerHTML = "";
+    atto2Dialog.showModal();
+  }
+};
+document.getElementById("atto2PinForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const pin = document.getElementById("atto2PinInput").value.trim().toUpperCase();
+  const fb = document.getElementById("atto2PinFeedback");
+  const btn = document.getElementById("atto2PinSubmit");
+  btn.disabled = true;
+  fb.innerHTML = `<div class="msg ok">Verifica PIN Docente...</div>`;
+  try {
+    if (await verifyTeacherPin(pin)) {
+      safeSet(ATTO2_UNLOCK_KEY, "1");
+      atto2Dialog.close();
+      location.href = `./atto_ii.html?track=${curT || "1"}`;
+    } else {
+      fb.innerHTML = `<div class="msg err">PIN non valido. Completa la Stanza 6 o chiedi il PIN a Maurizio/Mirko.</div>`;
+      btn.disabled = false;
+    }
+  } catch {
+    fb.innerHTML = `<div class="msg err">Errore verifica PIN.</div>`;
+    btn.disabled = false;
+  }
+};
+
+// Initial route: if URL has ?track= open directly, else show Chooser so student sees all 3 Capstones clearly!
+if (["1", "2", "3"].includes(params.get("track"))) {
+  safeSet(LAST_TRACK_KEY, curT);
+  renderWorkspace();
+} else {
+  renderChooser();
+}
+</script>
+</body>
+</html>

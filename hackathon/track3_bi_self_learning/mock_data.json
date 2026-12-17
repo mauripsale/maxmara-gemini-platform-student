@@ -1,0 +1,51 @@
+{
+  "authorized_bi_experts": [
+    "bi-expert-retail@maxmara.example",
+    "bi-lead@maxmara.example",
+    "dwh-architect@maxmara.example"
+  ],
+  "tableau_datasources": [
+    {
+      "name": "MMFG_Retail_SellThrough_Prod",
+      "owner": "Corporate BI Retail",
+      "refresh_schedule": "Daily 06:00 CET",
+      "tables": ["dwh_retail.fct_sellthrough", "dwh_retail.dim_collection"]
+    },
+    {
+      "name": "MMFG_CRM_Clienteling_VIP",
+      "owner": "Corporate BI CRM",
+      "refresh_schedule": "Hourly",
+      "tables": ["dwh_crm.fct_vic_loyalty", "dwh_crm.dim_boutique"]
+    }
+  ],
+  "knowledge_base_docs": [
+    {
+      "id": "KPI-SELLTHROUGH",
+      "topic": "Sell-Through Rate Collezione",
+      "definition": "Percentuale di capi venduti rispetto allo stock allocato iniziale nel periodo selezionato: (Unita Vendute / Unita Allocate) * 100.",
+      "tableau_datasource": "MMFG_Retail_SellThrough_Prod",
+      "dwh_source_system": "SAP S/4HANA Retail -> BigQuery dwh_retail.fct_sellthrough",
+      "last_updated": "2026-11-15"
+    },
+    {
+      "id": "KPI-VIP-RETENTION",
+      "topic": "VIC / VIP Retention Rate",
+      "definition": "Quota di clienti VIP con almeno 2 acquisti negli ultimi 12 mesi sul totale clienti VIP attivi.",
+      "tableau_datasource": "MMFG_CRM_Clienteling_VIP",
+      "dwh_source_system": "Salesforce CRM -> BigQuery dwh_crm.fct_vic_loyalty",
+      "last_updated": "2026-10-01"
+    },
+    {
+      "id": "KPI-LEGACY-ECOM-CONV",
+      "topic": "Legacy E-commerce Conversion Rate (PRE-OMNICHANNEL)",
+      "definition": "Vecchia formula 2024 basata solo su sessioni web desktop prima dell'introduzione di Click & Collect.",
+      "tableau_datasource": "MMFG_Legacy_Web_2024",
+      "dwh_source_system": "Legacy GA3 Export (deprecato)",
+      "last_updated": "2024-02-15"
+    }
+  ],
+  "sample_unanswered_questions": [
+    "Come viene calcolato il KPI 'Omnichannel Click & Collect Margin' e da quale sistema origina sul Data Warehouse?",
+    "La definizione di 'Legacy E-commerce Conversion Rate' del 2024 è ancora valida o esiste una nuova formula?"
+  ]
+}

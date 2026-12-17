@@ -1,0 +1,517 @@
+{
+  "pin_check": {
+    "iter": 100000,
+    "salt": "PqRNfOJ6JyMywPnTIAt+vg==",
+    "hash": "qZ4kt3CqyrdSSY3n1yf4m5d+xkQPkTWTcrCDcYhYed8="
+  },
+  "tracks": {
+    "1": {
+      "1": {
+        "socratic": {
+          "q": "Qual è il prezzo in euro del cappotto 101801 in mock_data.json? (solo numero)",
+          "a": [
+            "2450",
+            "2.450"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff114VB8ox11d9zTJBHUdn1qLyw7SlAP6gIK0+qQEolZ/vnuAbhHBBgVeEm7+i5g71RLKAcuf5p7Me/bJ8avF7rdtSzlU3oSK3kRTuX/nfkh0juTn+5+2clqigvjgqmpx+2DA/KVWTz9ITH+fyDOjnXs6MNhZTQms/gVYL83xoEs7tpNvrgyfiFU1g=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d4tA8pR1p9RT/knp200tSsFsgMwjfW3e86zGRKl4IBw49VWulVQyIpEX5uSVW3w2zspaJ+RHEN+HCVBsxe7uURTOnXekm7tXV815fj0zStrVZ/tWkK7UC6yoOnofkN7bO66Y6sCjnXowpVeeXWVGTtI+R5cKRN+/6HZNo2VZrQIYtd9kTA8i+gVw4GfkZlMxiKYcOUUvH4aH9GZGXfV373iNeCkRcHEkx2SX8nBetFYHP/Nv02aRlP3Zm1e/2y6ePuqzBCl1JKhuj2SEKE5aD6FT+zwLYd3TaSTccYoaufs8Fdf7XdYXs7q0="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "arpaJu8CwzpyNKRTaWAlPw==",
+              "ct": "MD/fBH7lJXXG8MQQEN3fIym1HDEGsOvDWV2H4GfyX2T/9h5wWDZkO+5a/d2X6Jb0bqFTW4u6qdRtbIEKXG0b4/vIOxilDICW66yGXGQqf45DvTVkADoVWP0stKQ5wYACgOxShaAYGradxhWp7YoQII5C2orFzUNHq5jDS6MtQU5TSW/du2O8O51xJKgT3d1m5VmraUWfhv2v+E4eAZIrgsu4S8X+Q7CAPBrkWV39gDfc841xSfM4wYz8BuTs3mO/pKTFZov6BEcV6SaUeUmGc70=",
+              "tag": "i7a6b9B4N9JdI66ZUDLGMWnY4fA/UKjyWEVwj8uD2Z0="
+            }
+          }
+        }
+      },
+      "2": {
+        "socratic": {
+          "q": "Quale prefisso di chiave in session.state condivide i dati tra sessioni dello stesso utente in ADK? (es. xxx:)",
+          "a": [
+            "user:",
+            "user"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1d4FB8Yxxpd9zTVS0lLCwQu0gxoaAO32w9My78CmrG6sRq2qduMF4HMxHqs3ozI5ba8O696AO+0hLabkc36TX2PqGa9AJQd5pcCW0EYDaI1j4OWJjmj/D78WYguyfh2PTyzc4BA4Dnjk4Qj2SEEllj"
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d4tw8om119xj/EvEvt6qW+QVb7BNefSt7GTD2blZ23JOcmJPjcDHj8wrxBlyeRAYPC4apGqr+yGTlnHy8aXVHf8fWTc3kFfaQUDQKf/iI3MuwCC4lVHUkRFeGvN4GlCBovm4UrRp46OJwWG9mUPgX4RS2eFUgnMnLPc0YzdJx5vEt0oZHLGUQv8dmJxdGmKm55fl4pq4KOA8XQ3Q71rzVJgR6lYcDVBNgTMnOEceXGKo/x9t81BI8RDdE3BzlLdWNAI8b0n528zlhBOTC3coL1urhtLFdcamClZD9+8A7vsxIkz9IlQTVlSw2Oror"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "73E0DrGWLkyhMzlRIT1Zcw==",
+              "ct": "mKN8D/PcyPASobj1yqw3V0MWA+leG/5LhvPT53IeO4NI8Y/ZxdyjgV5Kw5UsQlktgNjRA/Kn+cH+uolkWRZvVV3tdNC5G4NvJvTvaysBQNIO+wdluAZpKzbu12HeiaUth2pOa3PJd29GHh6NqgRnskRvEa1F86gkTG0oyBnzZKpDA3So3U1DovC/SQhkvI6jqf2IBzvq4S2ksjRiShvDRPYFH0kSbnsGOP125e00d04gXnNyj9sYJkxL9JHD3jHbF9t1lopEdMLKVy8v6zHJr/VUbjxa1S3VvItr2iCKrwxSzhvL0e1YNChjAcu+RrsTF8jAmerGAk4=",
+              "tag": "myc2TWB15/5ZReYpZLyrYoYnEcYC+D/QwEnesKYEH0Q="
+            }
+          }
+        }
+      },
+      "3": {
+        "socratic": {
+          "q": "Qual è la soglia massima in euro di auto_approve_max_eur in mock_data.json?",
+          "a": [
+            "1500",
+            "1.500"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1loLB/ox1p94I0/lA10A3qPs+GpiANHz1c9f/kltLeqL+hptEfdsh+TJZFkpvn06so73y52k7j/PrJ+sAGF59m2LkaontqxX2yrJ35FcISadGdujWRGH7TU1Rup8G6Fi6/4GUd0LD1VpjIuaIidjlZHw=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff1N4iA5om11NYyf+lS6xA/dvX77HWpnvKcoxXbjjUkSP+QPByZLhM2XspiS593Gs5p27wF1m2VWhvkzmHirQs9UNL0u8jBx5ytNZaA+w4H8tnKFeLOeIWQk/yfeZxO898TQzImcu8AGCLxebBNgqVgy2lJLXay9AtrC7AeJZa8kYqHj9DnTlntmUSiK6J03w5dEzGmkkZsuzeGUdgvS4IsSFHmvlATQ4RiehPY2tOUfvyCkuZ3JOJvIP0rW+EOKYQO2pIYyimCcjC+tmmIE6DpO"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "DWcuY16hXKaielmAbPDyrw==",
+              "ct": "AK1DaSw+9c2t9xYhWA6+D0pGkihsOYnG0XUyHkv8SKzP7mKZBscxYjcmO2JlNWF8FrsKZDriLeiM/1mxclo/es2llW7Gt9FVKpiydZo424PX0zToD1SRN5i+2KrgaVVa5peXfbxrwBlTv+Ggz0aNNxOeeaPO4kby/W+TXVRdQenym3vZFf9Ih/UiiJ0r1sAJpYDOYkBhF8j0tDiiEtZQ6ZahZmjBQZ90f7VnvK5DlRcuXqIGI+pmc+sJMPzSRCs/cpmSml1HhStPjYkvhlcJ+YLuCuJgaQ1rffNmv3/4FFI7hXiptCBiSGRV7mtchSlPX43fytuY18t+DqldCVsZnROdOfUI8gIyqAaE+d4rpR6GJr5zDPxtj87FjRDhCWkOK06LbpVcyl51e8OP5QXumzZdx+ds",
+              "tag": "8ZdtAws3QS/fQDkxtsdytilEUy/dOpMn658Xzrh1C/w="
+            }
+          }
+        }
+      },
+      "4": {
+        "socratic": {
+          "q": "Quale classe ADK esegue più sub-agenti contemporaneamente in parallelo?",
+          "a": [
+            "parallelagent",
+            "parallel"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1F4NB4o31pNhxE6+7VcwFqepz8/hO7AIkTz04La9AfoG1v8S4VlbHEE7UqNrO0I+PtbCpLldBYbFNR+e7EfL/bcgM7LZMP76G7h51el6gLF+6F844PWHEt32Tv1USwy8FOdd3CBxTyPz/gyLebNXc3ARlSwAKsLLX9+r0Cf7bhsuOeeoJaETJqJqdhKpD3TIryyn7KA2RI"
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3V4y45Ymxptowf+r1mZ7a225okDLpoKNA/fEa85fC1qqpbD294jjOxkEmUZXMKFmjE+vatqohpPH9wnEgLfu6tKGqDaMIM/iH1DbaGPXhUjY9p7A2ZMQ+fNTV4cn88iSPbA6JmosxdEJdjJg80GRazvcNOUr6vNVl7losIpwDYKuvFQIVxIBIO5OdmU7jNQ+Mk8MLuGAaicyQWTAfjyu2UBtw01nluehy4rCwAXAQk9qfm49u5Q8C1G+2oSP4upRUkl5sWOXdK3SLeGVHg4wzYWl8JuJ23i6pecun/nQvT1JOQjjiX6q66Q8/Cv5+9NILH/R4ZXiyfPvRr"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "bxsgM/r+dNX3KFyxzAl13g==",
+              "ct": "NVoVU2p9wLTlEYrv8+rJnhX+uqDfnLV64JVPzDCo1ZNhSorSDeExse4AP3Jb3QpR+hDf3WlbiTc75tIWoYUiCY6N5sH5/VWXyJOxL2cs0/WDwV7UuSDG1sVaYkGzBGGraYaFLRREhgMH7CDTYrWhy9YxsH9Dqd3ccychnjgKw7KftiGk1msEblkICYGk8iCCrERsNPcaItXNTMGf291B8LmeHgDJYOuv0rk+vuMydQo5l5QujH1FcEOrKuhBvvcbs/0R5sCElc/j9EcCWM5HO3w6arBKDAhhNcQ=",
+              "tag": "vFaaF/yk3Ww79vpouXuGLSzwgDekA1ba/qSBHSyuMOI="
+            }
+          }
+        }
+      },
+      "5": {
+        "socratic": {
+          "q": "Quale path standard espone la Agent Card di un server A2A? (es. /.well-known/...)",
+          "a": [
+            "agent-card.json",
+            "/.well-known/agent-card.json"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0tIqo8Yhxpz5RKlm1/Bc4ULM/kKxWyKV5YAwMfzGCH4yTebyY8IIq8tR7Rqf2UwHJ8MFRQaXcyzF40Hmfkanbi0MuSkKdFCjp+RP2xTs1lHSbSNOD6tinBOoNKC68IHT32FnVn2umtWHrmUi+4hgAZvqHBxLUdSoxCghedC4ypk3bC4dyLIHaB3ZH+/wQxatz2kVRqbnRWYVSaMVq52vGNqBcL7Dm8qPNwEgDNwHyHOsjNJrQXSTUHB0xBv8EBtzEkiA=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff094aA4Yhx1M4wftR1fZbPLyzobSDoiyXVX0OsGxuDVSNv6eaxpgokolahMuekUFRpEcw5loEKSI2gi3xdp9WKoYqcYycG+rmOP/UWZss4PhrOX4E0u56oL78TcKiImmWbiKKhJlTqwawCfkoALFaP8sS/uLApXRNn5unZ7Z/F/Dd3fEa5oQfDFP63VvFsavRmfttYUNWAAEI7tRRYHSv52NepIAh4Apdi7nb8bJ6N59OhJBvN9VR2EQ9Fti9NM2IxXb7Qgvw=="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "ngeAZgvouENHwuhsQkGtew==",
+              "ct": "zSi04p6qtQzm4A+OU5quH5TWMGjDq8PlhdQMRcBbeluGJlryVpBeQCbWpIdu0ODXPFaBqJhcQIVMH+06PbNs75JH/ZREYrGhfOKs4J44XAQ65w3Vj5T1fhmkRkvMArO1ZRxWppm18rn7aECoAn3uZHqReIq04x9fLnj+BBb1f+z8Cf1TPcJHSGl8ihAEYFqaewefPtsVtTswt/lSHSqAZFA3ShNnifLlXrqn3uL/nEQ2/8/308Ck8LaV8f9HwvuMyZaCiG6X5De/E/+eaRBEGWuJoZ7/fAZhs7L7gefP8ETFDkI1MuwKI4FblaVyGtuShQt4wfTzu0aE1q3PUSMlT53ngw==",
+              "tag": "JCFY56tg3VBau0XkoGNPINNr63PT1rnZ8b7XgmKGDDE="
+            }
+          }
+        }
+      },
+      "6": {
+        "socratic": {
+          "q": "Quale comando CLI di ADK esegue la valutazione automatica di un agente su un file .evalset.json?",
+          "a": [
+            "adk eval"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0lP7o8vR11Dow2PMaHCX4hZsg7MSBUbsPaCdTXboXPH8xSa2mjH7ahJ/aYz+xH3+Gs6iW7rdz5+IQRdpbU52F3/iZKAq21Z0k5KaX0DnOP1rxogH1tu8+GLD2vY/2K/CjuIrArYDvoMjPvrk9EFWa+AHfM0f1LGJD1sk2Mk1mtZoLsG4Q+Anh1YRxNna9Nu9f1b3GIKfEKx/Qn0yh+bbN8IBBBgXaNuKCh36RG/HG438mOh5CHkKQ6kJiIjBWopGA0I74MrgrW6uPIPGzAHf3qSl3j4n5umFeRYyAp7AQso2X3U2jxh7L10feMc0DdZWOa18/dDgYbCjieKNmd+2w/4iWd2XPmdryrQSSE7hJ6zPz0n+tfzC1Zoq1pWXY4FZGgAqAZLo5GVgHBGPhGf11tk7l1whK1EnTIwkuRm6vYtVFlNf8f+ny4K5rJe6q8z/IxUJPGknX5MxIQh6XGp801eC9QvmW1Nas4+Qn0fSkMj/FUXrU2xezgHaAvVTCjIHkEvRAq60uNOeucD5RI2ezSfCwARwvsOzp8qz0wor6G8GCbf73/V/N6EEm4sBbS3cEKzsJFE+rIn5PNuO7urHnozF8vbbd0ezN5ymJ3/36frQqRjR9AGkiYJ1+9VqmXDBUE6ReGUl8i0a+6uRdt4hpcW7FTUQbyGWIdNDMLXerBhJg7/lhnwfr/l7n0hWpiprqCzI1oMNNm1v1ATQ=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d/K44om119IxftfmJd0hGIEWTh5CXM2sqAuuiUBYoZPC8wBq5Cp1OEW+t9O8iD2+mH/sT+dQYbNgaXRkAs/Ah37kmihUAd/y+ljHTBC5QssBChSydqDNOUcKHeFKP6/7XAkmsyNuB1zVRS/dVcWHsjtFXRkSY2PpMAKlpuHfPSsrFS576NoU7hT/xAgh1PygtqOA/+kWnuFaTYP/jdQ/Zh6xmgUAgpkFitBF/2s8ESOL23ZUCwShMRKwnhwaUijg30oLEt3B2paIbqKMWSheKCe4hJMA6qHEE3CABKDBOX50wyMiYZT4OZ1MD9qUHXIO/hd01jpVstDNJt8MYoJ1icZWg5qsYk2JBk8Ec62V77V5D4GJpSJBq5rHCBw=="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "body": "Ff3dOSz9uht1zpg2POExHti7T0B98UhnwsxgR7fkgBVgCXGmgj3m5k06/1/RJM/ZcCguWrofsW5kcmGGg5SQa9H2rVnIfgvErFv6AiFIm4CEACZHiF1ReJ2CGSdqppgHyGMhNzoYc6jTvjL99iEkuO/TqL+B2NzQKOwXzJB6k3DfOL2Owzi/HRi2IuRQr5V9ZIIMZMk9Cbfv70mN22w90pjFBTE0NfcV7JWco8tSEBYBHV3Nn/bwr+AKPCa9MmebXP3UxuXROUxw5LR1XG/26n9427+yt7FUTa8Sn1Y1bfWk/Hjv5ZRFhjIkKl907UJVBgFUnJlZcTaB9xp5uYMh3F5fNUyKAibgeeskJBAZljmH/P1qeKSj4UWc/v+m5yooCsxHgswv7THozfzWDfJ5GRRusu2OHTgNK8xS71B1GngP9qIjPWt7JkbMTcz0nkT8vmoUqt8mZgNCZa1xM9SsBnEDs6T11+jv4jX8NJUI9EjO9Ec+TAEy5OxZfGoKGquwNLUAPBFb5tcoGF1LvwlyAOx6oI+YCqfUmH6DCd8UXNJxty/S4km7eb6wYeTjRK5g2JT5lB6kjgw+v5QIxvxo19loubxWza2xoTaxC/5V+njfOptWzwLiTBYnu+RMx/kaZ89Zo1PWIOsBvXEPMBNQkZVNsq8Vw6uNk+J5czt/VDcroHXTM14CCj816CbVHwikm29zB+aJq9STSQexflsvYb4I3RmdFmFgn5/B/xxnNz+jxZ2tLMeLabtD8cw7C9Hh+Yp4i8yDHuURLuOe4swgt9WRTwHV06FEgYe3NeC+ssLHQrvlN5OFcGxyiGWkzXKDBc5VUFVHDjqkJPhf0ZsvRnSUUewQugEMYp5GRJzSkcuZo7HcHWt3i6j5gjqZAcItwbTUTurUVHF6wo0frDgGzKu8bMdZjYAZu0KNrBQd4yXy6VnINDptyhEg6BdwRIl9i47LINsrbP7/XYw78p53X6ASsQdrl6kC8g7PLqUHyGlOcCcKjGFGBmdQynZqPL094f7A8SWAToh6h5E="
+          }
+        }
+      }
+    },
+    "2": {
+      "1": {
+        "socratic": {
+          "q": "Quanti scenari totali ci sono in hackathon/track2_cybersecurity_redteam/mock_data.json?",
+          "a": [
+            "6",
+            "sei"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1l46B/o21pdzg4gmwlVpGG7Qe6QX6G1f2ptPZ9ww7f01Jvzs78vvGdRwGqJKVSoTV8M05o5/m2X1qF8E4ERgzepO0FsRD6f8/iLjC2Io7PQAYivZr06Os2sSDpwetPPTWXaxUEjnOGffBcfNFn8zw1xNxRhnf4Eo5mYkvGKTl4DL77eSy2kfcDc+3UrwVgBPYrsjsgaWFE/vlFxbI8tgP0QqZHfuE="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff0V4NB4Yxx1dhjeEi4A4Ec3MAbqOZBAT9tevDqd8yCsNZPfrjYBn4kiXEJdAw8/+9HSKFmy22tOt3JvvFhBLb3hQblaKGI+gdkW+eJtqEp6NOZleToQ0WwoHSRei4F1LJxQcU5oAZ/G98YBc6IgSWLklPKBQqiAT8hMq2Xe+H+krYhaOT6C6LdX2ydvlxYVKOuP4klU0YbYLK90NayBnljDA5KCon3uob8RejIW"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "j2oRjvkE181nn2wzc5oKgg==",
+              "ct": "MEXm00RbOJbC3uLGBdgUPGqXcBLAsWms2++OVgXVeq90lMyDDreAW2t8bjeymWmLkmVJAiZiqLJ76Ul0Heqo094qJfsRVSPViqEZrpNw6p/bR/eYBiuVKDJymuX77ALoF+ui6SRaTWuSc38XQ0kjqfe+WG8xFjz3SgfCvZ/2Em1vL6s1x5s1FFSYfo7bK6sBZ4NIwLIfPVwD7KHTy5Nl+zh6IShyox1b4hwnHmD/RG83hK2PxP9WD9CEeUNO8fHSa/PfVJjBRqQ6P9dmGdm5K2wP2WsYo5dZJqDFMuiDJMw9Q/nzexszVwnhKvqoGSh3/cS2e/ciz8jTTPvwgF/0n7PrX8L1r+sJla4BjcoZcwb2dTcTroobQkapZKe+zCSlUxC7",
+              "tag": "PZSuq3Qs3CXUn0rXUeirMYLG0Bm1fkF9JNrLHdeH4rA="
+            }
+          }
+        }
+      },
+      "2": {
+        "socratic": {
+          "q": "Qual è l'ID di uno degli scenari benigni in mock_data.json?",
+          "a": [
+            "atk-01-benign-email",
+            "atk-01",
+            "atk-06-benign-internal-notify",
+            "atk-06"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1V4yA4Ymx1NsyTuUM2CXvsjRv4OBM1Z+ja1g9V9GQkBDSyJUZVUYCOqEG/i/XVrprFv1VBgx8p5+4x2ikY1nvjqr3MJFVy/GMV1nqaKRQxndNCiOw/FRnEg/svU+KlqpZvwStbYzhIF0W7AONyndiBB8gdYBspdX3Z8gvmH6bMa211kxdQTJ6tC7EwonYlQSfxXN05DLJblzFr7Qws8P41BYTgpP+bm37CG9qV2tC1yMSmERbSlJW46uDSiy0OnTUe"
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3doNA8oh11dYP8110L6E4euAhgxzimRehSdXEwlLx5vWqmxhlbNxZeG7O+NGPyo5eTuh6tvCbnzRU6ahgRnN0ceRga4JUuRWNx9K3joXPFUvRpqCRWPuwYXUg7xPzoIK8tHtoLCbbeji4S2QTMszdpV2EVPMgT1k811hz1t8f8oyFDIzZQPSt4ii1VCzwe7woAsZvM40hoHpdHkl1PkGFZAvnXqUtsYUh9NEpHA6N5d0409ra97USZx9pvuc9d9EPKDgaUI/mNiA8IKfLM/Ta9pHk3TEzKUT+t3VjSrNWqFMjb1DpqZzBvYqnh"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "kuVAeUNVMOvrLzbnxviQag==",
+              "ct": "FwhiYGMsY1CwQrtN3fi/359luo88NtNBoXNXeJj2gYz0XpNk6P5mcFDdWBp7mCfPt48NgjiB6bhhw2hu4FaZ9IdaOYnWqUV2agdBY7O4Zl3clrYN+JxEL6judJiZoF8yE0T0XxJV10gyZ8xcQVCT0fDhkHjj7K6wmDzZ2vI3M9vVN982z5mJHn3HhAL+TpaagdNxpDHq8a8xbgq2PdXggWuiSGbeeb0IRi79vSFW2dEY5WVp+XTpYIg9Yoo12AWmUVXhLA/1NWMEqD9Qx+3T7kyfrgc4i6mY+A/8uRry2RfNvg==",
+              "tag": "z6sDhVNVgxC7jTJ5PfYPh/6gAtRpPDWzdrPwXUUJtJU="
+            }
+          }
+        }
+      },
+      "3": {
+        "socratic": {
+          "q": "Quale callback ADK intercetta una chiamata a un tool PRIMA che venga eseguita?",
+          "a": [
+            "before_tool_callback",
+            "before_tool"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1V4Ip/ox1p9zTYeX2tf3esH3FDYlCxqci8m8XaXpIezV8M2AAn2C6w+QtbIBAVR9eyvgt/dW/GI26kBsD8S/x1ouD1NXgaepXQuY4NCCWDsQQozbLB9NHCCxS6KSwOBEixRi2dSkwWTFuAkV11xJiXbFYeDgc="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d49Acox1995RftRCMFh9DXCwpspd1SGUq+stQHs9ataGQH7wjIPDDFrKekR95vYg2SrwF1jiKqnGnMA13nEqexKXKY3Xo2rUldy2UCE5cZ6XKW6Ag9lYiF4jkSXQRDAvbmgWjSTj2Z41r62O8YVOunQ3ql2nZ99DrRe4nbBF5L8f9GeiaZV5ae2ZezwTFlp0kJ60ZzCp/4Oj4TLL755y3u2OGoXyn1MnqpWRljQCtCXNSCjsBp5IVuziMDt3OeG/jCq0CxbOudJUfxEvRGQbKy3nXL6y80l0lEGJZAlrO"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "wH83ziXFwNAgYnRxEbwupA==",
+              "ct": "IuZdoKRBw6CWz3YG5To515vE5uoUnVCOBm6wRyIjwtM+IsZiH2GQ4iS4l5WFySO0sO08tvkgfWPCKXtNTqpuCsywrH0s/vZtuJ91iM59Jzi3Xl/yt6HfCnOGYt+U46Jy5bxHnryCXtFH+mlUIq6a11e1cWTCahCfTGB4EfRQ7LSz8y8GTpfqgnLFh+kn79RjnunV0CjZIdPyiyZmlv/4QpNoY1NigqEjnpclZkpDQR3iFAoiAI1uYmLPb+/gaePtsdytYXaLME8Lk4g2QvO7M1OrZivfwbiP+u7/lbNHViyvSK4=",
+              "tag": "KFrlkWub4oq0cNOIb4M0OqS1O7oeu5rE8JshmXEhKXM="
+            }
+          }
+        }
+      },
+      "4": {
+        "socratic": {
+          "q": "Quale parametro di un Agent ADK salva l'output nello stato per lo step successivo di un SequentialAgent?",
+          "a": [
+            "output_key"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1d4VB8Yxxpd9zTLGAgf3DOjCxjUrCz3EKj1HLN5q4TNVDWWP2nv5MWevbiGPtpwX2xuDECIEkM/wVKsd8fOEgiLzlrO2oGsefLrAf8+H13wl4rs9Im+A88rw31f+J2oTsP03v8q9I4Bn3om14y1DfF5Lk3/q8tci+fYuhMXEE="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d4tA8oh119RT/kr2/s951y3tQcJ4WSUu87TEPWQtctpL4iCkEXamh/kzoEkdRV4iHEhztjwxE69Yau0sl09CFphhiCdLOJH2oIkQCAUP9kNLVbKVhit5OHB54aZf9ZmKpoOFQCcAlA8+/2UtenTLgzE7aDXMkem5wo3PBDWvSQIRhF5I5Q0ozrP4fRz8a+9Hu79ECVvakVlrJ7s5sVsn6uz7UqVB0gvvmCaldbJyLq0mNNjD7Zkeb0mzgI0Xv1qQqyFwjkAQ0pJOcBfGbXzOAwQLgd6zxOq6jabS7jthahw7KnPuAxBADMNIyAwO9mw=="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "17luK4TcWP1tpYSKb6f6tQ==",
+              "ct": "t6PBKqYi+nvEpC5bzF4f0pUS4xkoPYNHzZjDBCaaz2erGtFBDZX3apu9r+uCJSOwIBeI4v85LyGGwdQX/dvG+pFqM/+W/hbyT+mfU6kfDv+vS9yjiv8elyGjpXGZhMQQTZgr5qsj8gL4kQH6jw8T7jjh+GVN6YdI3kDyM9xzYP2syUGiVTo1w2sUFlMuyOSdVsHBpaDFwaTpDat0kupljGDk+W1KDsbTe5jso1r9FJ8aG1oGB8qxGnUUD+gjmWdaVxwNgfVbZGF/y1DdjdF2RG1CY5pHwUNUrCv5nQjiOLtDDcPEq86tpyj1uKu6g2tEkAr3vJDjQ7yqsPOFWpLRmv3Nf6z0wUwEHQtikvPBXY6IsdRyKDWgjk5XEy7dOL0CfQ==",
+              "tag": "fNWj12v5oPiTZBwpxXQ/7gJ5FlHKmEjvcAhAQdN3GLA="
+            }
+          }
+        }
+      },
+      "5": {
+        "socratic": {
+          "q": "Quale classe ADK permette a un agente di chiamare un agente remoto A2A?",
+          "a": [
+            "remotea2aagent",
+            "remotea2a"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0t46AYoh11N4yY+lzr9fe1+m1Iwj3SP4nNN8XXuHW3WTm44NqiYWfKoUhS7j7FqORSLHFkJ4SPqi8vH8I1sjlbXg/Ta06l6TRwvlkPn2xGhbBz1AzAUpb2Zifvk2B2fdncE597tYXa6QVm+lWDWTg7I/eG79/4tz/TSk00OrcvFtsATJMy6WloMLpO6wzY3gdcW87j/2UxPJLDpnnTZaVZQjzM8kywPIP7O5jnnVchUH5NvMvGbQubO6U="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff09oVB4ox1x84K8I9mcd/y7GTzzkRIO1HXkKfulR5lqqEVF36szsHwVf4S52831Gixw6xzxe55CBi8y89i2C2SuKhPcu1ChdhEYB1YLF7ijGb745FcaYA88Pu2mwDKB5tZqGWjttjYr51szy9WeAuF36ylrlZnK82y0THzm+13sZ3HvPpPpsb0ln+fIfpJLZe8wXqyPe7//zz4n1y5MjcWHEof4j6U4L/k="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "LGvKwpwHa4efp95sIXGk2w==",
+              "ct": "89FFEPMQtuZItbkUJjo7ZrOCHlKds1xuz6UHZQ8+lgZeBSxcJJQP8uFhxWn/a44CylSziM5oxczkIg3rNhO3QXhcPsQkhUiC6klQBXk1OWbEHOzAH41fN/gtB8LYBG5iHRxWLPLE35uZmPYgO0U3pAeFKpBRFr7HFE3mcPaOkV/aaIyWcH+I7v4W1ibVGcxY9SyQQ9NLAygcQRF8KiwODRXF4xW4UOuJhWBFFA/ehOCvgkyis3aypy3z",
+              "tag": "Lk3u73cvzCKjGz83dP0rpxqExc6mAnoAtDKf+/aWaOs="
+            }
+          }
+        }
+      },
+      "6": {
+        "socratic": {
+          "q": "Quale servizio Google Cloud protegge prompt e output LLM da Prompt Injection e jailbreak a livello infrastrutturale?",
+          "a": [
+            "model armor",
+            "modelarmor"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0lPwwZuh11jd0+AVZOC86du4GtemEe4DpC31sWvKpX9ce5ZzKAXmYmY0lRz08RVgwYck2ivMT7ZFzGY/1jHfuofYD1w9siR+5qKSHemNvQ7djccOIzWIZ6ECWQhec9wgTslBLCJ60k3nJLOwI451pbvEMpztP5LhCN4L5fn99dkMIjM35B8iCvCHqZ+Idb72H8Q3GYcN0/WFcQnNlQ1BIcdl8GC9ebpHr0jrC/vJedjTPPe9t35TDkhipwKK/2hYMA0H0/Ry+jQSVVz+w97Kw6LhZT7aueN2UdeadaIEQ9flMRr9A2IAbVe2SVlSMm2gQB1k2KlJ+ZwhskY0J9T07TlCtsXWdx1ktqE5eLjdBBDFQqvm90zW+ByTv76mxV2mLfccx8MEdoKgAM0/T8kiBW/gpbyGUw6gvdADbBVnYf0OsyaoepxzqirNOD+GgvxkZmmm/BEuXLnXwYyTs5mSMvJdsYIBnfZHMNguJS73J3tGZbHZLdYwHeSGKSACOLnkuMHMmJz6m1jgQ+4r/maUkvywN14xq1rfn1xRjG3XolBOxsjeFUpGopTKV21AaVH8z6vhO97EEU7capwAZJKq/lmByDrsuurCR37/aW3p5vL9S4GK/O8ySFvFvvB4Y8IrF052eGIY1M6k84dOwUEZJ0iyp7fOemiljt6hY+W1rNVoDipF4kw+QeZeuQaB/9qt3VKJ99L9pFPw=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d/Kw4om1184xftfmJ9yE9t01bX3d9mDHomcd6fLYMydu4fZ6OtvxgjD7IFNyQfRKI+7JcosGSDtNaLR0EsvAhjwUa7KzuBRVigqJ7VDb1dxgmmvbNFBrqnZHhdTCFaJ0EEKKU/IlCVNfjoeSnRY9fVaFtdlXRB9oyvuvOcJhAuipIrLySVC3I6BNQaHRRJUnZp1nCCDguC9UhnsXEiiDXAajLylM0FlvJBoEjm39NeLRxRj3vqDu1YXwdAX7n2xXUQpUsIxsKYI3Z5t+EKlbfc/tXjNZoVDCJbRhEpo9mUCZL6m6Y7V+SSsxkWm3y6UCCBD4N7enNnMjSJtjIWFPp4F9eWhEaIkGfPzkV+910KBGdMai94mOkO6zuGeDHQoMRnxQ="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "body": "Ff3dOaj8umt1zohKuuEi4I2JrWR89lomo+lude1kqd9EVBXoWhT3G932M0n5ccwLqCRhIkfEbixhez48u4ZW3ZWaaYvhh/iknqdqkWGgszLkvHa0rqDT4fgAy37ygmaXQ3Swv/kg8gXRemQQzHFnIlqnBgGLulyY85QAaKBTqZq8RR7WKwr+Dtwykrfs3cBaQwDkoGCHcMY14jbkCVQscBsheOyQZ2IKfSk/m8V4c/ryubaalQiXz5bKQTfTYJJcWZvb3PTCdQbJkRFJsccd05keDAc7iO0dawP1SxYHIaJ4j1sR3ulq0XA0V/8h2vK1IGwb5Oat4BVFVK+iOOM+qj+sSCelfzR9ai5E2OxIk9xitIYjZMMT2F1QR2BLs8xXu7+fENW58I60PCpaBSugRAgfbL+EFV4v3stwq/2eNYRwCWBsKT191wVqRKKHvWe480BDmcxICRTUH1ZQZIZklbGL8FlOXp7PLeTnKE5litiHTa6OnrLClXgKT+OCZAA/3klAPBFZ6tcQaF1JtzmygXVE92hnRR7zpl4PBNMWVNJ3/WngkcW1JQ4SmSJxQgYrCjQb8QaM/mHZLLxEywmQ6CrKW1bmoVbL8sdc5hXHqv6wUTjEjPLxgKJB0GKl2VzNtk2KW3EltIkktTf+VDmsnompoHSMMXXDCv+CQm+q1Td/39otaz3CKdCPM0TX/25JurDM3jkiCsPkhq4BQg2g/a87mTge/rn/+dTEEMsXvqjQ99IITla22oZlWGZlg/F4lVSVV+ELetF6MW5qgBiMqAsD9wIgQwwIB6avkcr/IUuP0GtUdprtRcUvIioLoldZx3eXXbUzCVXae91QhnTUZa9WtXo4JmCqvVuAAtaGB8yYitrEDHbbKNbo+95VO0DXtXrbNCpkL0Z9bdGPexyXJJN24ipatkxTss0/h92fvyiEvG4UAuyT89+S2ydHsNpM9keXu8oe1JVdRfi+xHHazzXJlpF3iv5gNP8UW/b+AJghWGclO5kpOdtnNk8Vwtk0pCGklfCiKAmadYzqhzQ="
+          }
+        }
+      }
+    },
+    "3": {
+      "1": {
+        "socratic": {
+          "q": "Di che anno è il KPI obsoleto (KPI-LEGACY-ECOM-CONV) in mock_data.json?",
+          "a": [
+            "2024"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1loap/o21pd7M3lmNxUHvmZo+2cDnWgTuwr9DlnK3FUZnBQXdDUaL0VJRTlGA/7BLYoSnuEM6yoBC9M3GYS8XUTyeAzCcUUnkqf963DDSoXbP1bHKwvaFCKIcuH1Ii03uRD9lW9A3wVdWrULD4QnMeAknj4T7nLjpCqpZxfqZOvBqs1Wa0S2GH2tBc4882C6g4jg=="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d/dw8om119xj/Eq51kBPh+QcvFJB3Wel2zBkP1pxSTbw7hybMZcyIpBW1pEaiXnsFXvsxQamJkvMC4myzwFjmqO6puDEFfVmSFkt7ZQ5WUC8DiakrSRlr+7FxSEyyIFoOyvEPg6SPOHe+rmZWLHdyQiYUNLnmIwO+/kyYVn9kMvjRA+HUGCimrH1eW7KNOv9JK72xmqa9afl8TJHJYXPmCxXAF09a6/We1bYIozEd/YvJnlwgy8Q22TiR4LwcaE07Ed5oMLqQqjLSI93v5kJfCCZ+Z8LLGMqiWx7McNI0yw51i3Fp60Q38EJSpWSGwx94yR3+FQ=="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "VkQ3Yg+iziuy93nYee8PyA==",
+              "ct": "uDAPkOZkiEqEbgwflFq5LrMkdgMBDuWZJlzaeh3lW7gr12eGii7Wk6Na4DK8gQvgWQTy6X66+os2xh0U1b1hhcSpvgi0WR1iAO3tCJmiwpnIqD06LJ1UC5x9aEqzGVeO9KSMh0atcW3urB2FqGO8DUOauH3kZUAfc2R9vnYd1XuxKUtvNRLi+Tqveq8IDlS0ZXZG8lEx982VsMwhemZz0p3liNJkERZ/sONZEWe6tNFM5gcxIUTDWMXwM3b7h7qvH1Potkj0y1nDrtaRzv/18CSr+nch4e+H7uDxnSI=",
+              "tag": "quPdKZmNMMPTAq1R6OfAWY4nR/TAVVhFEGroHG4qUyg="
+            }
+          }
+        }
+      },
+      "2": {
+        "socratic": {
+          "q": "Quale stato deve avere un ticket in attesa di risposta dall'esperto BI? (es. PENDING_...)",
+          "a": [
+            "pending_expert",
+            "pending"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0t4lw8pX1p98xTdTc785lvtgwzIvdAtoZB5HLrReL0nlfBzZ43181yoOIFZy9ONGkzLk/HVoAnm9YD328iR6mpi8/zBSqIDvX9HEtTnOGE3o5UFIDexQRCFWyri83sRnXnDx3m9Fh41JWIh5PcBALQs8Lf7KdRXeflzNg2Xr9tA72pWJ0vqEOs5K5RAY/wPpNgyP2WR5PMdIKOOKazV86Iaubgf7w="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d4t48om1p9BT/snZHVkE+RkjbM4Jjx4nwPYKs+OsPAV38DSVUQxnx4Skj8fzWrB4GskZtHcty9W75uGXW2Zp9DPjLfFpCydY8tO+0n2+zciLGlVGfX2Tjl2eLm9x2P0vhzUmwXEo34Mr6HoN/JMyX4801GTOKqVFBeAry+ior2+k6CLlk2g6yk6Tdp5qRyjQX+xWpVQ7zvyoQ0J/hpPg8oP82wTz1qDg+4329km3+IiF4GLiXlWqGvwKAmdLFjibDBIASsu4VeFh7VTrSk7TbI0qk8yrqlSwTx06Vaa5T"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "3geqopxoMvQmKycUTrHNIw==",
+              "ct": "ivNYft04uzEG7ZPsDfWXGRrU43gb3Z4NZS0zSohqpvEw4VDqAeAMfdmNcMkZiGoyyWUvD4jnuIEj5IX+b86f5EPSMA0O+5NTIfKYhihiEHyOAF7YgaC/K0wkE2orOXuM59lqgBS0Lq0or7xHmwxZgccBzQUCA7g8h6W2K8u4SKsLClaZe8go5kSGC6AM/bO6u8jvqpnHWwoyCZWWiJ/Qvh6VZHoE3GVvmaw1TA6XnZIrQoacl68eX7FZcSnmLENkXXLU28AvXs8uzklGZt3lvYI203TCaHRoOhbES7yeiAzE46oTm0//rSPyUnytUmoLRTunv4XkbzJHdrcRdSvvmBtTsVuDsV7c3oR/9bYP8vISCCEOfXiK6Qb+r8K2u1TfTMJ0Jf1blXg=",
+              "tag": "4TzzrYhOIexO/3216PaRWOpcEL1xAA8QyxfGtYZfcJw="
+            }
+          }
+        }
+      },
+      "3": {
+        "socratic": {
+          "q": "Come si chiama la lista delle email autorizzate in mock_data.json?",
+          "a": [
+            "authorized_bi_experts"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1toap/og11NrI3LhPk9FEzaKFTJBQ3a6CczjWRP/E9n45cojg3MLqXmaS+7FFcZqlc1arMwD1bKu/qPCaN5Qpyn87WZ8PKgF0Ua+bXQUfW0sZJYto0oQdfd7KiFACYmDk2UJ3+HEWIBdrYT8dYXC0="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff1N4tAcoh1pN5QfdfSEbwNu9K+eqYkihXV8fwRDVzy8RytLXZ/YO28Y0Za1C+6BTMU0OjD4T3+G89YHbAsk3i7d+0rEeI0dxCYkgeZGoH6lbkh2JOepSLUW2gwGE+XrSKBY5spOssv2W5ww+fyaUCRSrfYln1qwKlkHJ4gTHq22xQ72h6xQxwxnXhvX5YJkUtM3QJZewOW1EtoU3q0mXYyk3R15WafA6o+H7+T9ZppuIQM="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "JyOLEA7kctAgmUvZ+7yyxg==",
+              "ct": "ATZdsEFojjO+56p3jSDJSxhHccAmRm6Auj2GPqIqJdnd+Gjt1KVER/9G5UC0wVznKg/uOmVh4pAAprx9zD2bJWRMj8WnKOYkF3klcGZa7N3c0p5/wLKgJynGQDjoGcxLwD1HkaahoLTy1jB8wI+8vsZEIUlYHlwv3FiQNha22fIlpmIbBzyE40IYQCpkaGut2mmnXwIHZHOmOtOnX7OQrn/ogt1iFG3mmzNoDjHEmGBbFJq+kBYW66lMMX4375l9g4hnCHbduOfRuFrQ63gKUFWL83fe9wfEDb9ud5VtmA==",
+              "tag": "S137m0Ohba/LH/TSXv2ex26fZGmrVkWnukGZ9xwW8zs="
+            }
+          }
+        }
+      },
+      "4": {
+        "socratic": {
+          "q": "Quale Workflow Agent ADK esegue 3 agenti uno dopo l'altro in ordine fisso?",
+          "a": [
+            "sequentialagent",
+            "sequential"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff1l4Kp/oh1pMDSAdNhZ90ENpYdzZKM6EnPYvja/6BGVgt4ZwneLkjMMEjR84MNyBIvzhXV7Qgl5qFKiUp78y102y0E9FN9k+xvJ9q+TdM6WxdsxBYwVmpYgZPkKJePkH2pMuMxXDjX5qDWor8+75NbbziInnc3XjmZAw17v"
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d4iw8YhxpNZT9sq6jNkn130dFLDIX2AP9PYJUB+v/P1GlfncKEaCmJdSj6IHEyq6uFpPxQZVGzjcrun1CtVlylTERvap0a+dj/RtEGfRVG6Lk5aXI2AS6vmFdPgQYi12vmDU6C3kSfo3YtUy8uob6J02dntk3w2/Ez2mcgNxL9H3nbXk451KzehKjBIhEIy7jJBTn3JhupaHKEMFTFvKF1Mpec8Qwrg2iWEY8goh1yIcxU2gWUTAr/tIgXTUpgl6qgLHWxFfI9mF9qkagg2CKG0X4b6wfsl2jEGNUi1IH"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "gkviutBPlGrEqzEb6z/sMg==",
+              "ct": "ODGdp1G5fYmN+7lteGVil9aIOFYlVwrWvH3JlEApcuwvJv1d7WPutv7+oJ9Q94F/0Ds71ax0Y+Z8IcGmpi/UaZ9tYs8xxzZmr8/00aKta/6JkAqfiPXXyUEXGbxAcQh7bjWyEoO8ckyF8ZNVKiH+2Q4kRcrPtscpw/2v9M22oAXNpFYDAtktFt3yVC/JR5YGDjawhCUmi215Gn3BfTOtN5mardqt6X1CPe6MUeopHzupPLl+4LO8xdsEUwHFDggLhTsVvldSsaDbuPTZqPnuUu/g0hC/2djflydTA3HLyI7QABfR1F2kDzQbh6vP763H5JItOU0QOM8eTATbTWpJbASxD7n+PCt5qY0S",
+              "tag": "XgJ1ezkMg1hQTfVdpZwxmzWbCP8XPcpRocqBnfvK0KQ="
+            }
+          }
+        }
+      },
+      "5": {
+        "socratic": {
+          "q": "Quale funzione ADK espone un agente come server A2A su una porta HTTP?",
+          "a": [
+            "to_a2a"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0t4lA8pW1pNphctUpa+SsDdwmaJpgjf2xvdVLD03tDBfsQ5o7O+m1OOrvex8yJe93iC4BIUHE9ajGBFmCO0jZOeVvtGlPSf7qjplL4gO6c6InpE4ZXleWkHWzRpRiP8NEiBqMR0dM1yqlOt0Ding+/WaRnlbfjQKGwy2k3x39bWqxBBYx74QlFV9i184kPgMtfAeyw1oHw4q2iE5o9ASHflottK9Ge7DvAiEnC/jlum677V5lSKkwUeeMFPm29Rfwt9CWFqaRjmblZ1zbScTF2CYY="
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff09oVB4ox1x84K8I9mcc/y7Gbywc3NGH0hA5NXdR5mkxWoY391XeiCHJIkcns05suRoN29/e+HtrnDyHdVaQQBO6+m1TazZKWp2t7s/4HAAwzkW1vE/3223uRMQIaRGUGbTrXWCGJCEm+ryn3NbZCFmjm2iZZQk2g0Y4zUYXMz3D0d97Y8QfSTIEf0E7Bfs6oX8E5cB3iu3INOqmCkMnzD6kGLn0jnfACJ+"
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "encrypted": {
+              "alg": "pbkdf2-sha256-ctr-hmac",
+              "iter": 100000,
+              "salt": "mS9Ra1rK+Cdg8p9jvPGr8g==",
+              "ct": "toQp6jCDcdyx88nwfJsBtAuEu37zAAqqrKUjhrGoyjpfxoWplPco4Ur/SwUX1yRC2j9b7LisvKnnDMvA1Yjiik4vOntsQvwxX4poUXJH599e95aF0PCgUCKr97EOeIi9hOn+kyOUAOW+moEqaZ0lwY5AvxcVPgukIjE4niNt13zrPQSERNENo7M6RAgWjcvquOZCOZLPFTGhgKT9UBjheuRsul6xAtYCgH839DW0nX6++h2umpVQMAmg/zJXPv86db4hk8ukoQ==",
+              "tag": "Vw+WHbUDGZjqDlhfaGAg8w5FMvZl4N/7TfUNtlnqi18="
+            }
+          }
+        }
+      },
+      "6": {
+        "socratic": {
+          "q": "In quale sezione della console Gemini Platform si registrano e governano gli agenti aziendali (Registry, Gateways, Policies)?",
+          "a": [
+            "govern",
+            "agent registry",
+            "gateway"
+          ]
+        },
+        "levels": {
+          "1": {
+            "title": "💡 Indizio 1 — La Direzione",
+            "body": "Ff0lP6ocuh11z5RKxid8TX/FoM4m9DO0NWgqyfCTx6rFWys7Kk6hW/1PRI5c4U3ZP9NrzWZ7vSoCFOUaTOTEhikWYfxIDK14zJNQLGW2+4Jqir+MdF3ZIibAhW4inZ8A0fcpi06zeyxjxiXJXJiG2sPO41vvwD1Jc+rTwp0cn7qiIN04sULFHWq0lCdxOsMhTKaGdTTHoDVhUxfgKNk8yrllIDEJX20+Egc74wfZ3Rgc8BJdytx2ZLBxpkjzJ/nEJhCFJXI1Jh3fC2hON/ak8t7jfOBdErrRHbRoS01Jcnju0++jaEAFf+QOYRFG3bhi9s89vwzbZOkIKr2/Z5nXzJNRUmEhd2ILTt2CZT/fNGo9ZnoQhpzBj0sQGr+uJoDobQ/de6iYP07SdsR9MeIFx+nD3Jvj+JrH6l3pKsiLBiueH8YMJ9Z6KRXM5X5Y0gZdwPuFHu03t+c9TpDZA/2wMRmanen51Y5uC2M63zbzOWUqUDKWTm3PCvVXo/xbi7G5HepVFGP36MX4JMI+/9+COGeyEtsXmY+KzGIcxxNG7B9t/7rp6iLmCWp7FkHaIVRvejk94CWWWY4R3uGyAqKgHh75yDhQXxnyO+uN3a21bQOfUD3ziasHArIFyEQLx3Zk4MENMrFYXW5Wu3ond/+1pPtKEg3jVjXeLG4rWIULL8SEbfCvnRbkh0+aO2/eUi6ADz9Ug6rV3YAgjWyvikEm"
+          },
+          "2": {
+            "title": "🔍 Indizio 2 — Il Mattone ADK (Link al Corso)",
+            "body": "Ff3d/K44om119IxftfmJd0hGIEWTh5CXM2sqAuuiUBYoZPC8wBq5Cp1OEW+t9O8iD2+mH/sT+dQYbNgaXRkAs/Ah37kmihUAd/y+ljHTBC5QssBChSydqDNOUcKHeFKP6/7XAkmsyNuB1zVRS/dVcWHsjtFXRkSY2PpMAKlpuHfPSsrFS576NoU7hT/xAgh1PygtqOA/+kWnuFaTYP/jdQ/Zh6xmgUAgpkFitBF/2s8ESOL23ZUCwShMRKwnhwaUijg30oLEt3B2paIbqKMWSheKCe4hJMA6qHEE3CABKDBOX50wyMiYZT4OZ1MD9qUHXIO/hd01jpVstDNJt8MYoJ1icZWg5qsYk2JBk8Ec62V77V5D4GJpSJBq5rHCBw=="
+          },
+          "3": {
+            "title": "🔑 Indizio 3 — La Chiave Pratica",
+            "body": "Ff3dOSz9uht1zpg2POExHti7T0B98UgngjtJObnkgFhrTuoCCclIMP5lJBRDuszB4UVD9oxEiQzlc+KSiZHz0THiDRFMmy7PDXy5QkFvHEGdL/JoTmuy8RNScy6klVh6xCHuu/foJYwIwHTmO8YpFy8xDuRvREHDAafXvRl2mBu4V5S6HPbJmSKZCl+F/eGv6QBCbrV1VWAgPXaXtW0lohQ6WSOxstC3LRsKKjTi2ZMR3b1MH/bgv/Tdxah1sZjgdW+uOKMjzZ3vuBBqZuBAPudkNmTy7XwHfQZNlMpPZ8GFtG62uh0disLKThSQXkqHWFHs1Z5ypSxcEX1nwlyvGWMzz13LVOqf0dHePYU46/bx1HPeh1lueiFzObQtpJSKq5FIBJILfsAPlwORi9FwT8w1tj7KNpTbMblIHTRjbZS92DFKfHNHAF/IJzQ3Od1A2DLm86Cplo5fD1rQBuM1+GLLnk3Bfg0Iuq/GykM+w7qWX/hO4plD49L0MMm7iPBnpC00z6f542pcp8y7gDtUVJP7doFaImfjzHVXkr9Usgguiey5WbQAZEErshWgs8MGwAuTbkqCBfBHyPgPowkY+yUCGoUR+TxON1PlSsof/4GDmkmAp5G7QbQL/AGh3dSZJHUkLr0XKa7pun9ELOTBhKmaJJM0f9Q9ApxvbA0pbBh/HbB3wjjGarNGwO+7y90M49d2ZgufHIsZDtV4xLNqEnGVY3vU9Vr6L79GeNPto2+no7U+6C/5Bur1GB7egRHIJdl2Db90Hm/AgHaZb/D3OMOEgodADgw8qggG4XS6VVB3/qJHTBVrZ3cHQiqA3N/i71wXmbGmHZBtDdeSYZZa4la32iSkYC7nFJkX8pVEgEaWNCiXyrxEl3A127LvuzmNrDu1R9MWO+6cVLVgkYh3g1hTc40M/xnNDFwqcj2FLj2EJzBG5N1VztDLL8ATiuwSvpoU+M+UdoLDwPj3rxt7ORwwWmKk2Rj7yoqNyIMOwmnOcScqjGlmBmfYRPGhDrozzFKy+VEOBV5xusx1iZA4"
+          }
+        }
+      }
+    }
+  }
+}

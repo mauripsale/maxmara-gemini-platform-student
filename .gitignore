@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+dist/
+.env
+.venv/
+env/
+venv/
+
+# Escape Room Hint Vault local team progress
+hackathon/.hint_progress.json

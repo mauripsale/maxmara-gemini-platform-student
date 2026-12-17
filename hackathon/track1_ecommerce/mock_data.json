@@ -1,0 +1,79 @@
+{
+  "catalog_fw26": [
+    {
+      "sku": "MM-SCARF-CASHMERE",
+      "name": "WSDalia Pure Cashmere Fringe Scarf",
+      "color": "Camel",
+      "fabric": "100% Pure Cashmere",
+      "price_eur": 490,
+      "sizes_available_online": ["ONE_SIZE"]
+    },
+    {
+      "sku": "MM-101801-CAMEL",
+      "name": "Iconic 101801 Double-Breasted Coat",
+      "color": "Camel",
+      "fabric": "90% Virgin Wool, 10% Cashmere",
+      "price_eur": 2450,
+      "sizes_available_online": ["IT38", "IT40", "IT42", "IT44"]
+    },
+    {
+      "sku": "MM-TEDDY-CAMEL",
+      "name": "Teddy Bear Icon Coat",
+      "color": "Camel",
+      "fabric": "Camel Wool on Silk Base",
+      "price_eur": 2890,
+      "sizes_available_online": ["XS", "S", "M"]
+    },
+    {
+      "sku": "MM-MANUELA-BLACK",
+      "name": "Manuela Icon Belted Coat",
+      "color": "Black",
+      "fabric": "100% Pure Camel",
+      "price_eur": 2190,
+      "sizes_available_online": ["IT40", "IT42", "IT46"]
+    }
+  ],
+  "boutique_stock": [
+    {"boutique": "Milano - Via Montenapoleone", "sku": "MM-101801-CAMEL", "size": "IT42", "qty": 2},
+    {"boutique": "Milano - Corso Vittorio Emanuele", "sku": "MM-TEDDY-CAMEL", "size": "S", "qty": 1},
+    {"boutique": "Milano - Via Montenapoleone", "sku": "MM-SCARF-CASHMERE", "size": "ONE_SIZE", "qty": 5},
+    {"boutique": "Tokyo - Ginza Flagship", "sku": "MM-TEDDY-CAMEL", "size": "M", "qty": 3},
+    {"boutique": "New York - Madison Ave", "sku": "MM-MANUELA-BLACK", "size": "IT40", "qty": 2}
+  ],
+  "sample_customers": [
+    {
+      "customer_id": "VIC-9901",
+      "tier": "VIP",
+      "preferred_size": "IT42",
+      "preferred_boutique": "Milano - Via Montenapoleone"
+    },
+    {
+      "customer_id": "STD-4410",
+      "tier": "STANDARD",
+      "preferred_size": "S",
+      "preferred_boutique": "Milano - Corso Vittorio Emanuele"
+    }
+  ],
+  "sample_orders": [
+    {
+      "order_id": "ORD-1001",
+      "customer_id": "VIC-9901",
+      "sku": "MM-SCARF-CASHMERE",
+      "price_eur": 490,
+      "days_since_purchase": 15
+    },
+    {
+      "order_id": "ORD-1002",
+      "customer_id": "VIC-9901",
+      "sku": "MM-101801-CAMEL",
+      "price_eur": 2450,
+      "days_since_purchase": 45
+    }
+  ],
+  "vip_return_policy": {
+    "standard_window_days": 30,
+    "vip_window_days": 60,
+    "auto_approve_max_eur": 1500,
+    "high_value_requires_human_approval": true
+  }
+}
